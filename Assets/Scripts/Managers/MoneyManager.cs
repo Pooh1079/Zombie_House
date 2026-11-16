@@ -3,64 +3,103 @@ using TMPro;
 
 public class MoneyManager : MonoBehaviour
 {
-    public int money = 200;
+    public static MoneyManager Instance;
 
+    [Header("Money")]
+    public int money = 200;
 
     [Header("UI")]
     public TextMeshProUGUI moneyText;
-
-
 
     [Header("Popup")]
     public GameObject moneyPopupPrefab;
     public Transform popupPoint;
 
 
+    // =========================================================
+    // AWAKE
+    // =========================================================
 
-    void Start()
+    private void Awake()
+    {
+        if (Instance != null &&
+            Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+    }
+
+
+    // =========================================================
+    // START
+    // =========================================================
+
+    private void Start()
     {
         UpdateMoney();
     }
 
 
-
+    // =========================================================
+    // SPEND
+    // =========================================================
 
     public bool SpendMoney(int amount)
     {
-        Debug.Log("СПИСАНИЕ ДЕНЕГ: " + amount);
+        if (amount <= 0)
+            return true;
+
+        Debug.Log(
+            "СПИСАНИЕ ДЕНЕГ: " +
+            amount
+        );
+
         if (money < amount)
         {
+            Debug.Log(
+                "НЕДОСТАТОЧНО ДЕНЕГ! " +
+                "Есть: " +
+                money +
+                ", нужно: " +
+                amount
+            );
+
             return false;
         }
 
-
         money -= amount;
 
-
         UpdateMoney();
-
 
         CreatePopup(
             "-" + amount + "₽",
             Color.red
         );
 
-
         return true;
     }
 
 
-
-
+    // =========================================================
+    // ADD
+    // =========================================================
 
     public void AddMoney(int amount)
     {
-        Debug.Log("ДОБАВЛЕНИЕ ДЕНЕГ: " + amount);
+        if (amount <= 0)
+            return;
+
+        Debug.Log(
+            "ДОБАВЛЕНИЕ ДЕНЕГ: " +
+            amount
+        );
+
         money += amount;
 
-
         UpdateMoney();
-
 
         CreatePopup(
             "+" + amount + "₽",
@@ -69,10 +108,11 @@ public class MoneyManager : MonoBehaviour
     }
 
 
+    // =========================================================
+    // UI
+    // =========================================================
 
-
-
-    void UpdateMoney()
+    private void UpdateMoney()
     {
         if (moneyText != null)
         {
@@ -82,19 +122,20 @@ public class MoneyManager : MonoBehaviour
     }
 
 
+    // =========================================================
+    // POPUP
+    // =========================================================
 
-
-
-    void CreatePopup(string textValue, Color color)
+    private void CreatePopup(
+        string textValue,
+        Color color
+    )
     {
         if (moneyPopupPrefab == null)
             return;
 
-
         if (popupPoint == null)
             return;
-
-
 
         GameObject obj =
             Instantiate(
@@ -103,11 +144,8 @@ public class MoneyManager : MonoBehaviour
                 Quaternion.identity
             );
 
-
-
         MoneyPopup popup =
             obj.GetComponent<MoneyPopup>();
-
 
         if (popup != null)
         {

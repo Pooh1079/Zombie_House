@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81fe7519a16ca8349b6a9617a947bc1e, type: 3}
+  m_Name: Case_Common
+  m_EditorClassIdentifier: 
+  caseName: Common
+  caseIcon: {fileID: -1163504838602118676, guid: 30ff77b99f8bff042b219a873a18f159, type: 3}
+  price: 50
+  rewards:
+  - turret: {fileID: 11400000, guid: 784f65fd22bf1f2458c65200fe400031, type: 2}
+    chance: 45
+  - turret: {fileID: 11400000, guid: 4e3f786de43f989498bda9c215dd5a12, type: 2}
+    chance: 25
+  - turret: {fileID: 11400000, guid: 5ad150398ad815744898835615ff49b7, type: 2}
+    chance: 35
+  noneChance: 35

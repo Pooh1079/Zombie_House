@@ -160,7 +160,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Player-no-bg-preview (carve.photos)_0: 3264861643154837118
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -160,7 +160,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      House-no-bg-preview (carve.photos)_0: -533863158360782729
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

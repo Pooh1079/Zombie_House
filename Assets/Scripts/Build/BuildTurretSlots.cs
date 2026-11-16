@@ -1,22 +1,71 @@
+using System.Collections;
 using UnityEngine;
 
 public class BuildTurretSlots : MonoBehaviour
 {
-    [Header("6 Slots")]
+    [Header("Exactly 6 slots")]
     public BuildTurretSlot[] slots =
         new BuildTurretSlot[6];
 
-    private void Start()
+    private Coroutine refreshRoutine;
+
+    // =========================================================
+    // ENABLE
+    // =========================================================
+
+    private void OnEnable()
     {
+        if (refreshRoutine != null)
+        {
+            StopCoroutine(
+                refreshRoutine
+            );
+        }
+
+        refreshRoutine =
+            StartCoroutine(
+                RefreshWhenReady()
+            );
+    }
+
+    // =========================================================
+    // WAIT FOR INVENTORY
+    // =========================================================
+
+    private IEnumerator RefreshWhenReady()
+    {
+        for (int i = 0; i < 30; i++)
+        {
+            if (
+                InventoryManager.Instance != null &&
+                InventoryManager.Instance.DataLoaded
+            )
+            {
+                Refresh();
+
+                yield break;
+            }
+
+            yield return null;
+        }
+
         Refresh();
     }
+
+    // =========================================================
+    // REFRESH
+    // =========================================================
 
     public void Refresh()
     {
         if (slots == null)
             return;
 
-        for (int i = 0; i < slots.Length; i++)
+        for (
+            int i = 0;
+            i < slots.Length;
+            i++
+        )
         {
             if (slots[i] == null)
                 continue;
@@ -32,7 +81,9 @@ public class BuildTurretSlots : MonoBehaviour
 
             if (turret != null)
             {
-                slots[i].Setup(turret);
+                slots[i].Setup(
+                    turret
+                );
             }
             else
             {

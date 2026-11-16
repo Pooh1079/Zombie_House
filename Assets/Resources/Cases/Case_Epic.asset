@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81fe7519a16ca8349b6a9617a947bc1e, type: 3}
+  m_Name: Case_Epic
+  m_EditorClassIdentifier: 
+  caseName: Epic
+  caseIcon: {fileID: -5381781119884701127, guid: a8ea6e9e828d5234b9341bef07b669e6, type: 3}
+  price: 125
+  rewards:
+  - turret: {fileID: 11400000, guid: 784f65fd22bf1f2458c65200fe400031, type: 2}
+    chance: 45
+  - turret: {fileID: 11400000, guid: 4e3f786de43f989498bda9c215dd5a12, type: 2}
+    chance: 35
+  - turret: {fileID: 11400000, guid: 2dc402315431eba44bea9d5b6c242c43, type: 2}
+    chance: 5
+  - turret: {fileID: 11400000, guid: e9786ad35881cf149be4741602c5f52a, type: 2}
+    chance: 15
+  - turret: {fileID: 11400000, guid: 5ad150398ad815744898835615ff49b7, type: 2}
+    chance: 35
+  - turret: {fileID: 11400000, guid: a61b481e43be1da44878bf8812d35bb1, type: 2}
+    chance: 20
+  - turret: {fileID: 11400000, guid: a61b481e43be1da44878bf8812d35bb1, type: 2}
+    chance: 0.5
+  noneChance: 10

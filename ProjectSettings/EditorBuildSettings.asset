@@ -6,17 +6,62 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SelectMenu.unity
-    guid: d35facdf91e79f24aa9189c9d273d670
-  - enabled: 1
-    path: Assets/Scenes/Battleground.unity
-    guid: be70a0121d1c2c54cbf61279a0ee2c1d
+    path: Assets/Scenes/MainMenu.unity
+    guid: 2cda990e2423bbf4892e6590ba056729
   - enabled: 1
     path: Assets/Scenes/Inventory.unity
     guid: 05846ea4f9844054082333a0be6e2c2e
   - enabled: 1
-    path: Assets/Scenes/MainMenu.unity
-    guid: 2cda990e2423bbf4892e6590ba056729
+    path: Assets/Scenes/SelectMenu.unity
+    guid: d35facdf91e79f24aa9189c9d273d670
+  - enabled: 1
+    path: Assets/Scenes/Battleground1.unity
+    guid: 5c662c799355b4d459bd83758f10ff68
+  - enabled: 1
+    path: Assets/Scenes/Battleground2.unity
+    guid: 1557488d02ef5f24cb78a3ea955bf298
+  - enabled: 1
+    path: Assets/Scenes/Battleground3.unity
+    guid: f5c6fadab59a0104a995053af19bd5c4
+  - enabled: 1
+    path: Assets/Scenes/Battleground4.unity
+    guid: 44b0cf77f4a707847a8704cfe8c8c638
+  - enabled: 1
+    path: Assets/Scenes/Battleground5.unity
+    guid: ad1ab9d8c1bc67f4ab340bdb04c3d146
+  - enabled: 1
+    path: Assets/Scenes/Battleground6.unity
+    guid: 62ad23be6309e6442816927cd4a29a10
+  - enabled: 1
+    path: Assets/Scenes/Battleground7.unity
+    guid: 526bd3fc673c5f841980b067d35369c0
+  - enabled: 1
+    path: Assets/Scenes/Battleground8.unity
+    guid: 84d81debd7b28484392f9ea4b62a71a3
+  - enabled: 1
+    path: Assets/Scenes/Battleground9.unity
+    guid: 25da7c16a6b355d478252faffeb71227
+  - enabled: 1
+    path: Assets/Scenes/Battleground10.unity
+    guid: 627c1bab7e757944fa7e123fe6eaccfe
+  - enabled: 1
+    path: Assets/Scenes/PassScene.unity
+    guid: 21005b5cb211a774a92fc7bf7a7febb6
+  - enabled: 1
+    path: Assets/Scenes/InventoryPet.unity
+    guid: a7ff3337c81dee944b2bb4c8a04d726f
+  - enabled: 1
+    path: Assets/Scenes/Endless.unity
+    guid: 53b598c7320be6b42874a590d5724ff4
+  - enabled: 1
+    path: Assets/Scenes/InventoryStorage.unity
+    guid: 3f3f15fbb81a8994cb13ab07fcdf00d7
+  - enabled: 1
+    path: Assets/Scenes/GloryMenu.unity
+    guid: a3973ceff2478b5428db380f20ca31c0
+  - enabled: 1
+    path: Assets/Scenes/Shop.unity
+    guid: 09762561fee6b2244a7ac532b934ceb3
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
   m_UseUCBPForAssetBundles: 0

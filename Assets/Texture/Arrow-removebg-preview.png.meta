@@ -160,7 +160,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Arrow-removebg-preview_0: 5246832099360734054
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

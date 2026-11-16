@@ -12,11 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 125ff61df1381ea439630dc7f61b1df9, type: 3}
   m_Name: Arbalet
   m_EditorClassIdentifier: 
-  turretID: arbalet
+  turretID: crossbow
   turretName: Arbalet
   icon: {fileID: -7696987413219275342, guid: 339da4e3d33a50844976fba39de1289b, type: 3}
   turretPrefab: {fileID: 1105395567780210709, guid: 283e1cb31b9eba24c88b719111bda574, type: 3}
-  buildPrice: 50
-  requiredXP: 0
+  buildPrice: 40
   rarity: 0
   unlocked: 1

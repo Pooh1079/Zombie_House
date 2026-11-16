@@ -2,33 +2,60 @@ using UnityEngine;
 
 public class BuildMenu : MonoBehaviour
 {
+    [Header("Build UI")]
     public GameObject buildPanel;
-
 
     public void OpenBuild()
     {
-        // нельзя строить после победы/поражения
         if (GameManager.gameEnded)
             return;
 
+        if (buildPanel == null)
+        {
+            Debug.LogError(
+                "BuildMenu: buildPanel не назначен!"
+            );
 
+            return;
+        }
+
+        // Если меню уже открыто —
+        // закрываем его и размораживаем игру
+        if (buildPanel.activeSelf)
+        {
+            CloseBuild();
+            return;
+        }
+
+        // Если меню закрыто —
+        // открываем его и замораживаем игру
         buildPanel.SetActive(true);
 
+        BuildTurretSlots slots =
+            buildPanel.GetComponentInChildren<BuildTurretSlots>(true);
 
-        // замораживаем игру во время выбора турели
+        if (slots != null)
+        {
+            slots.Refresh();
+        }
+
         Time.timeScale = 0f;
+
+        Debug.Log("BUILD MENU: ОТКРЫТО");
     }
-
-
 
     public void CloseBuild()
     {
-        buildPanel.SetActive(false);
+        if (buildPanel != null)
+        {
+            buildPanel.SetActive(false);
+        }
 
-        // возвращаем игру
         if (!GameManager.gameEnded)
         {
             Time.timeScale = 1f;
         }
+
+        Debug.Log("BUILD MENU: ЗАКРЫТО");
     }
 }

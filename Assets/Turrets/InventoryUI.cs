@@ -1,46 +1,58 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System.Collections;
 
 public class InventoryUI : MonoBehaviour
 {
     public static InventoryUI Instance;
 
-    [Header("Inventory")]
+    [Header("Inventory Grid")]
     public Transform turretGrid;
 
     [Header("Info Panel")]
     public GameObject infoPanel;
-
     public Image infoIcon;
-
-    public TMP_Text nameText;
-
-    public TMP_Text rarityText;
-
-    public TMP_Text statsText;
+    public TMP_Text infoName;
+    public TMP_Text infoRarity;
+    public TMP_Text infoPrice;
 
     [Header("Loadout")]
-    public Image[] loadoutSlots;
+    public Image[] loadoutSlots = new Image[6];
 
     [Header("Paging")]
-    public RectTransform turretGridRect;
+    public int cardsPerPage = 6;
 
-    public GridLayoutGroup gridLayout;
+    public Button upButton;
+    public Button downButton;
 
-    public int visibleRows = 2;
+    private List<TurretData> visibleTurrets =
+        new List<TurretData>();
 
-    public int columns = 3;
-
-    private int currentRow = 0;
+    private int currentPage = 0;
 
     private TurretData currentTurret;
 
+    // =========================================================
+    // AWAKE
+    // =========================================================
+
     private void Awake()
     {
+        if (Instance != null &&
+            Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
     }
+
+    // =========================================================
+    // START
+    // =========================================================
 
     private IEnumerator Start()
     {
@@ -49,44 +61,89 @@ public class InventoryUI : MonoBehaviour
             infoPanel.SetActive(false);
         }
 
-        // Ждём один кадр, чтобы GameSaveSystem
-        // успел загрузить сохранение.
-        yield return null;
+        // Ждём InventoryManager
+
+        while (
+            InventoryManager.Instance == null ||
+            !InventoryManager.Instance.DataLoaded
+        )
+        {
+            yield return null;
+        }
+
+        // Ждём TurretDatabase
+
+        while (TurretDatabase.Instance == null)
+        {
+            yield return null;
+        }
+
+        ResetPaging();
 
         RefreshInventory();
 
         RefreshLoadout();
-
-        ResetPaging();
     }
 
-    // =====================================================
-    // INVENTORY
-    // =====================================================
+    // =========================================================
+    // REFRESH INVENTORY
+    // =========================================================
 
     public void RefreshInventory()
     {
-        if (TurretDatabase.Instance == null)
-        {
-            Debug.LogError(
-                "InventoryUI: TurretDatabase не найден!"
-            );
-
-            return;
-        }
-
         if (turretGrid == null)
         {
             Debug.LogError(
-                "InventoryUI: TurretGrid не назначен!"
+                "InventoryUI: turretGrid не назначен!"
             );
 
             return;
         }
 
-        // Удаляем старые карточки.
-        // Это НЕ удаляет UpButton / DownButton,
-        // потому что они должны находиться ВНЕ TurretGrid.
+        if (InventoryManager.Instance == null)
+        {
+            Debug.LogError(
+                "InventoryUI: InventoryManager не найден!"
+            );
+
+            return;
+        }
+
+        visibleTurrets.Clear();
+
+        foreach (
+            TurretData turret
+            in InventoryManager.Instance.unlockedTurrets
+        )
+        {
+            if (turret == null)
+                continue;
+
+            visibleTurrets.Add(turret);
+        }
+
+        // -----------------------------------------------------
+        // СОРТИРОВКА ПО РЕДКОСТИ
+        // -----------------------------------------------------
+
+        visibleTurrets.Sort(
+            delegate (
+                TurretData a,
+                TurretData b
+            )
+            {
+                return
+                    ((int)a.rarity)
+                    .CompareTo(
+                        (int)b.rarity
+                    );
+            }
+        );
+
+        // -----------------------------------------------------
+        // УДАЛЯЕМ СТАРЫЕ КАРТОЧКИ
+        // -----------------------------------------------------
+
         for (
             int i = turretGrid.childCount - 1;
             i >= 0;
@@ -98,29 +155,49 @@ public class InventoryUI : MonoBehaviour
             );
         }
 
-        var turrets =
-            TurretDatabase.Instance
-                .GetUnlockedTurrets();
+        // -----------------------------------------------------
+        // СОЗДАЁМ КАРТОЧКИ ТЕКУЩЕЙ СТРАНИЦЫ
+        // -----------------------------------------------------
 
-        foreach (
-            TurretData turret
-            in turrets)
+        int start =
+            currentPage *
+            cardsPerPage;
+
+        int end =
+            Mathf.Min(
+                start + cardsPerPage,
+                visibleTurrets.Count
+            );
+
+        for (
+            int i = start;
+            i < end;
+            i++
+        )
         {
-            if (turret == null)
-                continue;
-
-            CreateTurretCard(turret);
+            CreateTurretCard(
+                visibleTurrets[i]
+            );
         }
 
-        // После создания карточек
-        // возвращаемся на первую страницу.
-        ResetPaging();
+        UpdatePagingButtons();
     }
+
+    // =========================================================
+    // CREATE CARD
+    // =========================================================
 
     private void CreateTurretCard(
         TurretData turret
     )
     {
+        if (turret == null)
+            return;
+
+        // -----------------------------------------------------
+        // CARD OBJECT
+        // -----------------------------------------------------
+
         GameObject cardObject =
             new GameObject(
                 "TurretCard_" +
@@ -132,10 +209,11 @@ public class InventoryUI : MonoBehaviour
             false
         );
 
-        Image image =
-            cardObject.AddComponent<Image>();
+        RectTransform cardRect =
+            cardObject.AddComponent<RectTransform>();
 
-        image.raycastTarget = true;
+        Image background =
+            cardObject.AddComponent<Image>();
 
         Button button =
             cardObject.AddComponent<Button>();
@@ -143,12 +221,145 @@ public class InventoryUI : MonoBehaviour
         TurretCard card =
             cardObject.AddComponent<TurretCard>();
 
-        card.Setup(turret);
+        button.targetGraphic =
+            background;
+
+        // -----------------------------------------------------
+        // ICON
+        // -----------------------------------------------------
+
+        GameObject iconObject =
+            new GameObject(
+                "Icon"
+            );
+
+        iconObject.transform.SetParent(
+            cardObject.transform,
+            false
+        );
+
+        RectTransform iconRect =
+            iconObject.AddComponent<RectTransform>();
+
+        Image icon =
+            iconObject.AddComponent<Image>();
+
+        icon.sprite =
+            turret.icon;
+
+        icon.enabled =
+            turret.icon != null;
+
+        icon.preserveAspect =
+            true;
+
+        icon.raycastTarget =
+            false;
+
+        iconRect.anchorMin =
+            new Vector2(
+                0.08f,
+                0.25f
+            );
+
+        iconRect.anchorMax =
+            new Vector2(
+                0.92f,
+                0.92f
+            );
+
+        iconRect.offsetMin =
+            Vector2.zero;
+
+        iconRect.offsetMax =
+            Vector2.zero;
+
+        // -----------------------------------------------------
+        // NAME
+        // -----------------------------------------------------
+
+        GameObject nameObject =
+            new GameObject(
+                "NameText"
+            );
+
+        nameObject.transform.SetParent(
+            cardObject.transform,
+            false
+        );
+
+        RectTransform nameRect =
+            nameObject.AddComponent<RectTransform>();
+
+        TextMeshProUGUI nameText =
+            nameObject.AddComponent<TextMeshProUGUI>();
+
+        if (TMP_Settings.defaultFontAsset != null)
+        {
+            nameText.font =
+                TMP_Settings.defaultFontAsset;
+        }
+
+        nameText.text =
+            turret.turretName;
+
+        nameText.fontSize =
+            18f;
+
+        nameText.color =
+            Color.black;
+
+        nameText.fontStyle =
+            FontStyles.Bold;
+
+        nameText.alignment =
+            TextAlignmentOptions.Center;
+
+        nameText.enableWordWrapping =
+            true;
+
+        nameText.raycastTarget =
+            false;
+
+        nameRect.anchorMin =
+            new Vector2(
+                0.03f,
+                0.02f
+            );
+
+        nameRect.anchorMax =
+            new Vector2(
+                0.97f,
+                0.25f
+            );
+
+        nameRect.offsetMin =
+            Vector2.zero;
+
+        nameRect.offsetMax =
+            Vector2.zero;
+
+        // -----------------------------------------------------
+        // ПЕРЕДАЁМ UI В TurretCard
+        // -----------------------------------------------------
+
+        card.background =
+            background;
+
+        card.icon =
+            icon;
+
+        card.nameText =
+            nameText;
+
+        card.Setup(
+            turret
+        );
     }
 
-    // =====================================================
-    // SHOW TURRET INFO
-    // =====================================================
+    // =========================================================
+    // SHOW INFO
+    // =========================================================
 
     public void ShowTurretInfo(
         TurretData turret
@@ -157,16 +368,13 @@ public class InventoryUI : MonoBehaviour
         if (turret == null)
             return;
 
-        currentTurret = turret;
+        currentTurret =
+            turret;
 
         if (infoPanel != null)
         {
             infoPanel.SetActive(true);
         }
-
-        // -----------------------------
-        // ICON
-        // -----------------------------
 
         if (infoIcon != null)
         {
@@ -180,146 +388,35 @@ public class InventoryUI : MonoBehaviour
                 true;
         }
 
-        // -----------------------------
-        // NAME
-        // -----------------------------
-
-        if (nameText != null)
+        if (infoName != null)
         {
-            nameText.text =
+            infoName.text =
                 turret.turretName;
         }
 
-        // -----------------------------
-        // RARITY
-        // -----------------------------
-
-        if (rarityText != null)
+        if (infoRarity != null)
         {
-            rarityText.text =
-                GetRarityName(
-                    turret.rarity
-                );
+            infoRarity.text =
+                turret.rarity.ToString();
         }
 
-        // -----------------------------
-        // STATS
-        // -----------------------------
-
-        if (statsText != null)
+        if (infoPrice != null)
         {
-            statsText.text =
-                GetTurretStats(
-                    turret
-                );
+            infoPrice.text =
+                turret.buildPrice.ToString();
         }
     }
 
-    // =====================================================
-    // GET REAL TURRET STATS
-    // =====================================================
-
-    private string GetTurretStats(
-        TurretData data
-    )
-    {
-        if (data == null)
-        {
-            return "Нет данных";
-        }
-
-        // Проверяем prefab.
-        if (data.turretPrefab == null)
-        {
-            return
-                "Prefab турели не назначен!";
-        }
-
-        // Берём Turret прямо из prefab.
-        Turret turret =
-            data.turretPrefab
-                .GetComponent<Turret>();
-
-        if (turret == null)
-        {
-            return
-                "На prefab нет компонента Turret!";
-        }
-
-        if (
-            turret.levels == null ||
-            turret.levels.Count == 0)
-        {
-            return
-                "У турели нет уровней!";
-        }
-
-        // В инвентаре показываем
-        // характеристики первого уровня.
-        TurretLevel level =
-            turret.levels[0];
-
-        float dps =
-            level.damage *
-            level.fireRate;
-
-        string fireRateText;
-
-        if (level.fireRate > 0f)
-        {
-            float reload =
-                1f /
-                level.fireRate;
-
-            fireRateText =
-                reload.ToString("0.0") +
-                " сек.";
-        }
-        else
-        {
-            fireRateText = "-";
-        }
-
-        return
-            "ХАРАКТЕРИСТИКИ\n\n" +
-
-            "Урон: " +
-            level.damage.ToString("0.0") +
-
-            "\nДальность: " +
-            level.range.ToString("0.0") +
-
-            "\nПерезарядка: " +
-            fireRateText +
-
-            "\nСкорость стрельбы: " +
-            level.fireRate.ToString("0.0") +
-            "/сек" +
-
-            "\nDPS: " +
-            dps.ToString("0.0") +
-
-            "\nHP: " +
-            level.maxHP.ToString("0") +
-
-            "\nОглушение: " +
-            level.stunDuration.ToString("0.0") +
-            " сек." +
-
-            "\n\nЦена строительства: " +
-            data.buildPrice;
-    }
-
-    // =====================================================
-    // SELECT
-    // =====================================================
+    // =========================================================
+    // SELECT CURRENT TURRET
+    // =========================================================
 
     public void SelectCurrentTurret()
     {
         if (currentTurret == null)
         {
-            Debug.Log(
-                "Сначала выбери турель!"
+            Debug.LogWarning(
+                "Сначала выбери карточку турели."
             );
 
             return;
@@ -335,10 +432,9 @@ public class InventoryUI : MonoBehaviour
         }
 
         bool selected =
-            InventoryManager.Instance
-                .SelectTurret(
-                    currentTurret
-                );
+            InventoryManager.Instance.SelectTurret(
+                currentTurret
+            );
 
         if (!selected)
             return;
@@ -346,88 +442,121 @@ public class InventoryUI : MonoBehaviour
         RefreshLoadout();
 
         RefreshCardVisuals();
+
+        Debug.Log(
+            "ВЫБРАНО ТУРЕЛЕЙ: " +
+            InventoryManager.Instance.GetSelectedCount()
+        );
     }
 
-    // =====================================================
-    // LOADOUT
-    // =====================================================
+    // =========================================================
+    // REMOVE SELECTED TURRET
+    // =========================================================
+    // Вызывается TurretCard при повторном нажатии
+    // на уже выбранную турель.
+
+    public void RemoveSelectedTurret(
+        TurretData turret
+    )
+    {
+        if (turret == null)
+            return;
+
+        if (InventoryManager.Instance == null)
+        {
+            Debug.LogError(
+                "InventoryManager не найден!"
+            );
+
+            return;
+        }
+
+        if (!InventoryManager.Instance.IsTurretSelected(turret))
+        {
+            return;
+        }
+
+        InventoryManager.Instance.RemoveTurret(
+            turret
+        );
+
+        RefreshLoadout();
+
+        RefreshCardVisuals();
+
+        Debug.Log(
+            "ТУРЕЛЬ СНЯТА ИЗ ВЫБОРА: " +
+            turret.turretName
+        );
+    }
+
+    // =========================================================
+    // REFRESH LOADOUT
+    // =========================================================
 
     public void RefreshLoadout()
     {
+        if (InventoryManager.Instance == null)
+            return;
+
         if (loadoutSlots == null)
             return;
 
         for (
             int i = 0;
             i < loadoutSlots.Length;
-            i++)
+            i++
+        )
         {
             if (loadoutSlots[i] == null)
                 continue;
 
-            TurretData turret = null;
+            TurretData turret =
+                InventoryManager.Instance
+                    .GetSelectedTurret(i);
 
-            if (InventoryManager.Instance != null)
+            if (turret == null)
             {
-                turret =
-                    InventoryManager.Instance
-                        .GetSelectedTurret(i);
+                loadoutSlots[i].sprite =
+                    null;
+
+                loadoutSlots[i].enabled =
+                    false;
+
+                continue;
             }
 
-            Image slot =
-                loadoutSlots[i];
+            loadoutSlots[i].sprite =
+                turret.icon;
 
-            if (turret != null)
-            {
-                slot.sprite =
-                    turret.icon;
+            loadoutSlots[i].enabled =
+                turret.icon != null;
 
-                slot.enabled =
-                    true;
-
-                slot.color =
-                    Color.white;
-
-                slot.preserveAspect =
-                    true;
-            }
-            else
-            {
-                slot.sprite = null;
-
-                slot.enabled =
-                    true;
-
-                slot.color =
-                    new Color(
-                        1f,
-                        1f,
-                        1f,
-                        0.25f
-                    );
-            }
+            loadoutSlots[i].preserveAspect =
+                true;
         }
     }
 
-    // =====================================================
-    // CARD VISUALS
-    // =====================================================
+    // =========================================================
+    // REFRESH CARD VISUALS
+    // =========================================================
 
     public void RefreshCardVisuals()
     {
         if (turretGrid == null)
             return;
 
-        TurretCard[] cards =
-            turretGrid
-                .GetComponentsInChildren<
-                    TurretCard
-                >();
-
-        foreach (
-            TurretCard card
-            in cards)
+        for (
+            int i = 0;
+            i < turretGrid.childCount;
+            i++
+        )
         {
+            TurretCard card =
+                turretGrid
+                    .GetChild(i)
+                    .GetComponent<TurretCard>();
+
             if (card != null)
             {
                 card.UpdateSelectedVisual();
@@ -435,191 +564,77 @@ public class InventoryUI : MonoBehaviour
         }
     }
 
-    // =====================================================
-    // RARITY
-    // =====================================================
-
-    private string GetRarityName(
-        TurretRarity rarity
-    )
-    {
-        switch (rarity)
-        {
-            case TurretRarity.Common:
-                return "COMMON";
-
-            case TurretRarity.Rare:
-                return "RARE";
-
-            case TurretRarity.Epic:
-                return "EPIC";
-
-            case TurretRarity.Legendary:
-                return "LEGENDARY";
-
-            case TurretRarity.Mythic:
-                return "MYTHIC";
-        }
-
-        return "UNKNOWN";
-    }
-
-    // =====================================================
-    // CLOSE INFO
-    // =====================================================
-
-    public void CloseInfo()
-    {
-        currentTurret = null;
-
-        if (infoPanel != null)
-        {
-            infoPanel.SetActive(false);
-        }
-    }
-
-    // =====================================================
-    // NEXT ROW
-    // =====================================================
-
-    public void NextRow()
-    {
-        if (turretGrid == null)
-            return;
-
-        if (gridLayout == null)
-        {
-            gridLayout =
-                turretGrid
-                    .GetComponent<
-                        GridLayoutGroup
-                    >();
-        }
-
-        if (turretGridRect == null)
-        {
-            turretGridRect =
-                turretGrid
-                    .GetComponent<
-                        RectTransform
-                    >();
-        }
-
-        if (gridLayout == null)
-            return;
-
-        int itemCount =
-            turretGrid.childCount;
-
-        int totalRows =
-            Mathf.CeilToInt(
-                (float)itemCount /
-                columns
-            );
-
-        int maxRow =
-            Mathf.Max(
-                0,
-                totalRows -
-                visibleRows
-            );
-
-        if (currentRow >= maxRow)
-            return;
-
-        currentRow++;
-
-        UpdateGridPosition();
-    }
-
-    // =====================================================
-    // PREVIOUS ROW
-    // =====================================================
-
-    public void PreviousRow()
-    {
-        if (currentRow <= 0)
-            return;
-
-        currentRow--;
-
-        UpdateGridPosition();
-    }
-
-    // =====================================================
-    // GRID POSITION
-    // =====================================================
-
-    private void UpdateGridPosition()
-    {
-        if (
-            turretGridRect == null ||
-            gridLayout == null)
-        {
-            return;
-        }
-
-        float rowHeight =
-            gridLayout.cellSize.y +
-            gridLayout.spacing.y;
-
-        Vector2 position =
-            turretGridRect.anchoredPosition;
-
-        position.y =
-            -currentRow *
-            rowHeight;
-
-        turretGridRect.anchoredPosition =
-            position;
-    }
-
-    // =====================================================
-    // RESET PAGE
-    // =====================================================
+    // =========================================================
+    // RESET PAGING
+    // =========================================================
 
     public void ResetPaging()
     {
-        currentRow = 0;
+        currentPage = 0;
+    }
 
-        if (
-            turretGridRect == null)
-        {
-            if (turretGrid != null)
-            {
-                turretGridRect =
-                    turretGrid
-                        .GetComponent<
-                            RectTransform
-                        >();
-            }
-        }
+    // =========================================================
+    // NEXT PAGE
+    // =========================================================
 
-        if (gridLayout == null)
-        {
-            if (turretGrid != null)
-            {
-                gridLayout =
-                    turretGrid
-                        .GetComponent<
-                            GridLayoutGroup
-                        >();
-            }
-        }
+    public void NextPage()
+    {
+        int maxPage =
+            Mathf.Max(
+                0,
+                Mathf.CeilToInt(
+                    (float)visibleTurrets.Count /
+                    cardsPerPage
+                ) - 1
+            );
 
-        if (
-            turretGridRect == null ||
-            gridLayout == null)
-        {
+        if (currentPage >= maxPage)
             return;
+
+        currentPage++;
+
+        RefreshInventory();
+    }
+
+    // =========================================================
+    // PREVIOUS PAGE
+    // =========================================================
+
+    public void PreviousPage()
+    {
+        if (currentPage <= 0)
+            return;
+
+        currentPage--;
+
+        RefreshInventory();
+    }
+
+    // =========================================================
+    // PAGING BUTTONS
+    // =========================================================
+
+    private void UpdatePagingButtons()
+    {
+        int maxPage =
+            Mathf.Max(
+                0,
+                Mathf.CeilToInt(
+                    (float)visibleTurrets.Count /
+                    cardsPerPage
+                ) - 1
+            );
+
+        if (upButton != null)
+        {
+            upButton.interactable =
+                currentPage > 0;
         }
 
-        Vector2 position =
-            turretGridRect.anchoredPosition;
-
-        position.y = 0f;
-
-        turretGridRect.anchoredPosition =
-            position;
+        if (downButton != null)
+        {
+            downButton.interactable =
+                currentPage < maxPage;
+        }
     }
 }

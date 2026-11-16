@@ -6,15 +6,66 @@ public class BuildTurretSlot : MonoBehaviour
 {
     [Header("UI")]
     public Image icon;
-
     public TMP_Text priceText;
 
-    [Header("Selected Turret")]
     private TurretData turretData;
+    private Button button;
 
-    public void Setup(TurretData data)
+    // =========================================================
+    // AWAKE
+    // =========================================================
+
+    private void Awake()
     {
-        turretData = data;
+        button =
+            GetComponent<Button>();
+
+        if (icon == null)
+        {
+            Transform iconTransform =
+                transform.Find("Icon");
+
+            if (iconTransform != null)
+            {
+                icon =
+                    iconTransform.GetComponent<Image>();
+            }
+        }
+
+        if (priceText == null)
+        {
+            Transform priceTransform =
+                transform.Find("PriceText");
+
+            if (priceTransform != null)
+            {
+                priceText =
+                    priceTransform.GetComponent<TMP_Text>();
+            }
+        }
+
+        if (button != null)
+        {
+            button.onClick.RemoveListener(
+                Build
+            );
+
+            button.onClick.AddListener(
+                Build
+            );
+        }
+    }
+
+    // =========================================================
+    // SETUP
+    // =========================================================
+
+    public void Setup(
+        TurretData data
+    )
+    {
+        turretData =
+            data;
 
         if (turretData == null)
         {
@@ -22,24 +73,40 @@ public class BuildTurretSlot : MonoBehaviour
             return;
         }
 
-        // Иконка
+        if (button != null)
+        {
+            button.interactable =
+                true;
+        }
+
         if (icon != null)
         {
-            icon.sprite = turretData.icon;
+            icon.sprite =
+                turretData.icon;
 
             icon.enabled =
                 turretData.icon != null;
 
-            icon.preserveAspect = true;
+            icon.preserveAspect =
+                true;
+
+            icon.raycastTarget =
+                false;
         }
 
-        // Цена
         if (priceText != null)
         {
             priceText.text =
                 turretData.buildPrice.ToString();
+
+            priceText.raycastTarget =
+                false;
         }
     }
+
+    // =========================================================
+    // BUILD
+    // =========================================================
 
     public void Build()
     {
@@ -55,9 +122,9 @@ public class BuildTurretSlot : MonoBehaviour
         if (turretData.turretPrefab == null)
         {
             Debug.LogError(
-                "У турели " +
+                "У турели '" +
                 turretData.turretName +
-                " не назначен Turret Prefab!"
+                "' не назначен turretPrefab!"
             );
 
             return;
@@ -77,36 +144,55 @@ public class BuildTurretSlot : MonoBehaviour
             turretData.buildPrice
         );
 
-        // Закрываем BuildMenu
         BuildMenu menu =
             FindObjectOfType<BuildMenu>();
 
-        if (menu != null)
+        if (menu != null &&
+            menu.buildPanel != null)
         {
             menu.buildPanel.SetActive(false);
         }
 
-        if (BuildGrid.Instance != null)
-        {
-            BuildGrid.Instance.ShowGrid();
-        }
+        Debug.Log(
+            "НАЧАТО СТРОИТЕЛЬСТВО: " +
+            turretData.turretName
+        );
     }
+
+    // =========================================================
+    // CLEAR
+    // =========================================================
 
     public void ClearSlot()
     {
-        turretData = null;
+        turretData =
+            null;
+
+        if (button != null)
+        {
+            button.interactable =
+                false;
+        }
 
         if (icon != null)
         {
-            icon.sprite = null;
-            icon.enabled = false;
+            icon.sprite =
+                null;
+
+            icon.enabled =
+                false;
         }
 
         if (priceText != null)
         {
-            priceText.text = "";
+            priceText.text =
+                "";
         }
     }
+
+    // =========================================================
+    // GET
+    // =========================================================
 
     public TurretData GetTurretData()
     {

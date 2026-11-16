@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81fe7519a16ca8349b6a9617a947bc1e, type: 3}
+  m_Name: Case_Lega
+  m_EditorClassIdentifier: 
+  caseName: Legendary
+  caseIcon: {fileID: -6301429047446442448, guid: 1cddc599d2f6e5c4c9028a16b4ff9d9c, type: 3}
+  price: 175
+  rewards:
+  - turret: {fileID: 11400000, guid: a61b481e43be1da44878bf8812d35bb1, type: 2}
+    chance: 40
+  - turret: {fileID: 11400000, guid: e9786ad35881cf149be4741602c5f52a, type: 2}
+    chance: 30
+  - turret: {fileID: 11400000, guid: 2dc402315431eba44bea9d5b6c242c43, type: 2}
+    chance: 20
+  - turret: {fileID: 11400000, guid: 63a69ae902c3fad4293f18f2569f6412, type: 2}
+    chance: 1
+  noneChance: 10

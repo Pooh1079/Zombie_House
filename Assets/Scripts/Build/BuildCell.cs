@@ -1,37 +1,35 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class BuildCell : MonoBehaviour
 {
     public bool blocked;
 
-    SpriteRenderer sprite;
-
-    void Awake()
-    {
-        sprite = GetComponent<SpriteRenderer>();
-    }
-
-    public void SetBlocked(bool value)
-    {
-        blocked = value;
-
-        if (blocked)
-            sprite.color = new Color(1, 0, 0, 0.45f);
-        else
-            sprite.color = new Color(0, 1, 0, 0.35f);
-    }
+    [HideInInspector] public int gridX;
+    [HideInInspector] public int gridY;
 
     void OnMouseDown()
     {
-        if (!BuildSystem.Instance.building)
-            return;
-
-        if (blocked)
-            return;
+        if (BuildSystem.Instance == null) return;
+        if (!BuildSystem.Instance.building) return;
+        if (blocked) return;
 
         BuildSystem.Instance.PlaceTurret(transform.position);
 
         blocked = true;
         SetBlocked(true);
+    }
+
+    // ⚠️ ВОЗВРАЩАЕМ МЕТОД
+    public void SetBlocked(bool value)
+    {
+        blocked = value;
+
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        if (sr == null) return;
+
+        if (blocked)
+            sr.color = new Color(1f, 0f, 0f, 0.45f);  // красный
+        else
+            sr.color = new Color(0f, 1f, 0f, 0.35f);  // зелёный
     }
 }

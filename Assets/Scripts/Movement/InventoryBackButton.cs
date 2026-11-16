@@ -5,23 +5,28 @@ public class InventoryBackButton : MonoBehaviour
 {
     public void BackToMenu()
     {
-        Debug.Log("СОХРАНЯЕМ ИНВЕНТАРЬ И ВОЗВРАЩАЕМСЯ В MAINMENU");
+        Debug.Log(
+            "ВЫХОД ИЗ INVENTORY — СОХРАНЯЕМ ТУРЕЛИ"
+        );
 
-        // Сохраняем выбранные турели
-        if (GameSaveSystem.Instance != null)
+        if (InventoryManager.Instance == null)
         {
-            GameSaveSystem.Instance.SaveAll();
-
-            Debug.Log("ТУРЕЛИ СОХРАНЕНЫ");
-        }
-        else
-        {
-            Debug.LogWarning(
-                "GameSaveSystem не найден. Сохранение не выполнено."
+            Debug.LogError(
+                "InventoryManager не найден! Невозможно сохранить Inventory."
             );
+
+            return;
         }
 
-        // Открываем MainMenu
+        InventoryManager.Instance.Save();
+
+        Debug.Log(
+            "ТУРЕЛИ СОХРАНЕНЫ. Выбрано: " +
+            InventoryManager.Instance.GetSelectedCount()
+        );
+
+        Time.timeScale = 1f;
+
         SceneManager.LoadScene("MainMenu");
     }
 }

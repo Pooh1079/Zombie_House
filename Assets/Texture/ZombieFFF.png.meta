@@ -160,7 +160,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      ZombieFFF_0: 5665412027996380868
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

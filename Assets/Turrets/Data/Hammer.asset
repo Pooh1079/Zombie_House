@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 125ff61df1381ea439630dc7f61b1df9, type: 3}
+  m_Name: Hammer
+  m_EditorClassIdentifier: 
+  turretID: Hammer
+  turretName: Hammer
+  icon: {fileID: 6076296146661027096, guid: c8b426f8b05907044ac9d9cb01604fed, type: 3}
+  turretPrefab: {fileID: 55355999864102541, guid: 1e2b42f43920b4644b4cf5f3ac8dce29, type: 3}
+  buildPrice: 45
+  rarity: 2
+  unlocked: 1

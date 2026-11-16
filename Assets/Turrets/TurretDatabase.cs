@@ -5,14 +5,13 @@ public class TurretDatabase : MonoBehaviour
 {
     public static TurretDatabase Instance;
 
-    [Header("Все турели игры")]
+    [Header("ALL TURRETS")]
     public List<TurretData> allTurrets =
         new List<TurretData>();
 
     private void Awake()
     {
-        if (
-            Instance != null &&
+        if (Instance != null &&
             Instance != this)
         {
             Destroy(gameObject);
@@ -29,19 +28,42 @@ public class TurretDatabase : MonoBehaviour
         return allTurrets;
     }
 
+    public TurretData FindByID(
+        string id
+    )
+    {
+        if (string.IsNullOrEmpty(id))
+            return null;
+
+        foreach (
+            TurretData turret
+            in allTurrets
+        )
+        {
+            if (turret == null)
+                continue;
+
+            if (turret.turretID == id)
+            {
+                return turret;
+            }
+        }
+
+        return null;
+    }
+
     public List<TurretData> GetUnlockedTurrets()
     {
         List<TurretData> result =
             new List<TurretData>();
 
-        if (
-            InventoryManager.Instance != null &&
+        if (InventoryManager.Instance != null &&
             InventoryManager.Instance.DataLoaded)
         {
             foreach (
                 TurretData turret
-                in InventoryManager.Instance
-                    .unlockedTurrets)
+                in InventoryManager.Instance.unlockedTurrets
+            )
             {
                 if (turret != null)
                 {
@@ -53,7 +75,8 @@ public class TurretDatabase : MonoBehaviour
         {
             foreach (
                 TurretData turret
-                in allTurrets)
+                in allTurrets
+            )
             {
                 if (turret == null)
                     continue;
@@ -65,41 +88,7 @@ public class TurretDatabase : MonoBehaviour
             }
         }
 
-        SortByRarity(result);
-
-        return result;
-    }
-
-    public TurretData FindByID(
-        string id
-    )
-    {
-        if (string.IsNullOrEmpty(id))
-            return null;
-
-        foreach (
-            TurretData turret
-            in allTurrets)
-        {
-            if (turret == null)
-                continue;
-
-            if (
-                turret.turretID ==
-                id)
-            {
-                return turret;
-            }
-        }
-
-        return null;
-    }
-
-    private void SortByRarity(
-        List<TurretData> turrets
-    )
-    {
-        turrets.Sort(
+        result.Sort(
             delegate (
                 TurretData a,
                 TurretData b
@@ -112,5 +101,7 @@ public class TurretDatabase : MonoBehaviour
                     );
             }
         );
+
+        return result;
     }
 }

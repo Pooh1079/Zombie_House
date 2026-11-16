@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -5,24 +7,67 @@ public class InventoryManager : MonoBehaviour
 {
     public static InventoryManager Instance;
 
-    [Header("Полученные турели")]
+    // =========================================================
+    // INVENTORY
+    // =========================================================
+
+    [Header("Inventory")]
     public List<TurretData> unlockedTurrets =
         new List<TurretData>();
 
-    [Header("Выбранные турели")]
+    // =========================================================
+    // SELECTED
+    // =========================================================
+
+    [Header("Selected Turrets")]
     public List<TurretData> selectedTurrets =
         new List<TurretData>();
 
     [Header("Settings")]
     public int maxSelectedTurrets = 6;
 
+    // =========================================================
+    // STARTER
+    // =========================================================
+
+    [Header("Starter Turret")]
+    [Tooltip("ID арбалета, который открыт с самого начала.")]
+    public string starterTurretID = "crossbow";
+
+    // =========================================================
+    // STATE
+    // =========================================================
+
     public bool DataLoaded { get; private set; }
+
+    // Новая версия сохранения.
+    private const string SAVE_KEY =
+        "PLAYER_TURRET_SAVE_V2";
+
+    // =========================================================
+    // SAVE DATA
+    // =========================================================
+
+    [Serializable]
+    private class InventorySaveData
+    {
+        public List<string> unlockedTurrets =
+            new List<string>();
+
+        public List<string> selectedTurrets =
+            new List<string>();
+    }
+
+    // =========================================================
+    // AWAKE
+    // =========================================================
 
     private void Awake()
     {
         if (
             Instance != null &&
-            Instance != this)
+            Instance != this
+        )
         {
             Destroy(gameObject);
             return;
@@ -33,46 +78,31 @@ public class InventoryManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    public void InitializeNewGame()
+    // =========================================================
+    // START
+    // =========================================================
+
+    private IEnumerator Start()
     {
-        unlockedTurrets.Clear();
-        selectedTurrets.Clear();
-
-        if (TurretDatabase.Instance != null)
+        while (
+            TurretDatabase.Instance == null
+        )
         {
-            List<TurretData> all =
-                TurretDatabase.Instance
-                    .GetAllTurrets();
-
-            foreach (
-                TurretData turret
-                in all)
-            {
-                if (turret == null)
-                    continue;
-
-                if (turret.unlocked)
-                {
-                    unlockedTurrets.Add(
-                        turret
-                    );
-                }
-            }
+            yield return null;
         }
 
-        DataLoaded = true;
-
-        Debug.Log(
-            "НОВАЯ ИГРА. Турелей: " +
-            unlockedTurrets.Count
-        );
+        LoadSavedData();
     }
 
-    public void LoadFromIDs(
-        List<string> unlockedIDs,
-        List<string> selectedIDs
-    )
+    // =========================================================
+    // LOAD
+    // =========================================================
+
+    public void LoadSavedData()
     {
+        if (DataLoaded)
+            return;
+
         unlockedTurrets.Clear();
         selectedTurrets.Clear();
 
@@ -82,95 +112,303 @@ public class InventoryManager : MonoBehaviour
                 "InventoryManager: TurretDatabase не найден!"
             );
 
+            DataLoaded = false;
             return;
         }
 
-        if (unlockedIDs != null)
+        // =====================================================
+        // НЕТ СОХРАНЕНИЯ
+        // =====================================================
+
+        if (!PlayerPrefs.HasKey(SAVE_KEY))
         {
-            foreach (
-                string id
-                in unlockedIDs)
+            Debug.Log(
+                "Inventory: новое сохранение."
+            );
+
+            InitializeNewGame();
+
+            Save();
+
+            return;
+        }
+
+        // =====================================================
+        // ЧИТАЕМ
+        // =====================================================
+
+        string json =
+            PlayerPrefs.GetString(
+                SAVE_KEY
+            );
+
+        if (string.IsNullOrEmpty(json))
+        {
+            InitializeNewGame();
+
+            Save();
+
+            return;
+        }
+
+        InventorySaveData data = null;
+
+        try
+        {
+            data =
+                JsonUtility.FromJson
+                <InventorySaveData>(
+                    json
+                );
+        }
+        catch (Exception e)
+        {
+            Debug.LogError(
+                "InventoryManager: ошибка чтения: " +
+                e.Message
+            );
+        }
+
+        if (data == null)
+        {
+            InitializeNewGame();
+
+            Save();
+
+            return;
+        }
+
+        if (data.unlockedTurrets == null)
+        {
+            data.unlockedTurrets =
+                new List<string>();
+        }
+
+        if (data.selectedTurrets == null)
+        {
+            data.selectedTurrets =
+                new List<string>();
+        }
+
+        // =====================================================
+        // UNLOCKED
+        // =====================================================
+
+        foreach (
+            string id
+            in data.unlockedTurrets
+        )
+        {
+            if (string.IsNullOrEmpty(id))
+                continue;
+
+            TurretData turret =
+                TurretDatabase.Instance
+                .FindByID(id);
+
+            if (turret == null)
+                continue;
+
+            if (!unlockedTurrets.Contains(turret))
             {
-                TurretData turret =
-                    TurretDatabase.Instance
-                        .FindByID(id);
-
-                if (turret == null)
-                    continue;
-
-                if (
-                    !unlockedTurrets
-                        .Contains(turret))
-                {
-                    unlockedTurrets.Add(
-                        turret
-                    );
-                }
+                unlockedTurrets.Add(
+                    turret
+                );
             }
         }
 
-        if (selectedIDs != null)
+        // =====================================================
+        // SELECTED
+        // =====================================================
+
+        foreach (
+            string id
+            in data.selectedTurrets
+        )
         {
-            foreach (
-                string id
-                in selectedIDs)
+            if (string.IsNullOrEmpty(id))
+                continue;
+
+            if (
+                selectedTurrets.Count >=
+                maxSelectedTurrets
+            )
             {
-                if (string.IsNullOrEmpty(id))
-                    continue;
-
-                TurretData turret =
-                    TurretDatabase.Instance
-                        .FindByID(id);
-
-                if (turret == null)
-                    continue;
-
-                if (
-                    !unlockedTurrets
-                        .Contains(turret))
-                {
-                    continue;
-                }
-
-                if (
-                    selectedTurrets.Count >=
-                    maxSelectedTurrets)
-                {
-                    break;
-                }
-
-                if (
-                    !selectedTurrets
-                        .Contains(turret))
-                {
-                    selectedTurrets.Add(
-                        turret
-                    );
-                }
+                break;
             }
+
+            TurretData turret =
+                TurretDatabase.Instance
+                .FindByID(id);
+
+            if (turret == null)
+                continue;
+
+            if (
+                !unlockedTurrets.Contains(
+                    turret
+                )
+            )
+            {
+                continue;
+            }
+
+            if (
+                selectedTurrets.Contains(
+                    turret
+                )
+            )
+            {
+                continue;
+            }
+
+            selectedTurrets.Add(
+                turret
+            );
+        }
+
+        // =====================================================
+        // ПРОВЕРЯЕМ АРБАЛЕТ
+        // =====================================================
+
+        TurretData starter =
+            TurretDatabase.Instance
+            .FindByID(
+                starterTurretID
+            );
+
+        if (starter != null)
+        {
+            if (
+                !unlockedTurrets.Contains(
+                    starter
+                )
+            )
+            {
+                unlockedTurrets.Add(
+                    starter
+                );
+
+                Save();
+            }
+        }
+        else
+        {
+            Debug.LogError(
+                "InventoryManager: не найден starterTurretID: " +
+                starterTurretID
+            );
         }
 
         DataLoaded = true;
 
         Debug.Log(
-            "ИНВЕНТАРЬ ЗАГРУЖЕН. Получено: " +
+            "INVENTORY LOADED | unlocked = " +
             unlockedTurrets.Count +
-            " | Выбрано: " +
+            " | selected = " +
             selectedTurrets.Count
         );
     }
+
+    // =========================================================
+    // NEW GAME
+    // =========================================================
+
+    public void InitializeNewGame()
+    {
+        unlockedTurrets.Clear();
+        selectedTurrets.Clear();
+
+        if (
+            TurretDatabase.Instance == null
+        )
+        {
+            DataLoaded = false;
+            return;
+        }
+
+        TurretData starter =
+            TurretDatabase.Instance
+            .FindByID(
+                starterTurretID
+            );
+
+        if (starter == null)
+        {
+            Debug.LogError(
+                "InventoryManager: Арбалет не найден. ID = " +
+                starterTurretID
+            );
+
+            DataLoaded = true;
+            return;
+        }
+
+        unlockedTurrets.Add(
+            starter
+        );
+
+        // Автоматически выбираем арбалет
+        // в первый слот.
+        selectedTurrets.Add(
+            starter
+        );
+
+        DataLoaded = true;
+
+        Debug.Log(
+            "НОВАЯ ИГРА: открыт только арбалет."
+        );
+    }
+
+    // =========================================================
+    // UNLOCK TURRET
+    // =========================================================
 
     public bool UnlockTurret(
         TurretData turret
     )
     {
         if (turret == null)
+        {
+            Debug.LogError(
+                "InventoryManager.UnlockTurret: turret = NULL"
+            );
+
             return false;
+        }
+
+        if (string.IsNullOrEmpty(
+            turret.turretID
+        ))
+        {
+            Debug.LogError(
+                "InventoryManager: у турели нет ID!"
+            );
+
+            return false;
+        }
+
+        if (!DataLoaded)
+        {
+            Debug.LogWarning(
+                "InventoryManager: данные ещё не загружены."
+            );
+
+            return false;
+        }
 
         if (
-            unlockedTurrets
-                .Contains(turret))
+            unlockedTurrets.Contains(
+                turret
+            )
+        )
         {
+            Debug.Log(
+                "Турель уже открыта: " +
+                turret.turretName
+            );
+
             return false;
         }
 
@@ -180,8 +418,28 @@ public class InventoryManager : MonoBehaviour
 
         Save();
 
+        Debug.Log(
+            "================================="
+        );
+
+        Debug.Log(
+            "ТУРЕЛЬ РАЗБЛОКИРОВАНА!"
+        );
+
+        Debug.Log(
+            turret.turretName
+        );
+
+        Debug.Log(
+            "================================="
+        );
+
         return true;
     }
+
+    // =========================================================
+    // SELECT
+    // =========================================================
 
     public bool SelectTurret(
         TurretData turret
@@ -190,26 +448,41 @@ public class InventoryManager : MonoBehaviour
         if (turret == null)
             return false;
 
+        if (!DataLoaded)
+            return false;
+
         if (
-            !unlockedTurrets
-                .Contains(turret))
+            !unlockedTurrets.Contains(
+                turret
+            )
+        )
         {
+            Debug.LogWarning(
+                "Турель не разблокирована: " +
+                turret.turretName
+            );
+
             return false;
         }
 
         if (
-            selectedTurrets
-                .Contains(turret))
+            selectedTurrets.Contains(
+                turret
+            )
+        )
         {
             return false;
         }
 
         if (
             selectedTurrets.Count >=
-            maxSelectedTurrets)
+            maxSelectedTurrets
+        )
         {
-            Debug.Log(
-                "Все 6 слотов заняты!"
+            Debug.LogWarning(
+                "Все " +
+                maxSelectedTurrets +
+                " мест заняты!"
             );
 
             return false;
@@ -224,6 +497,10 @@ public class InventoryManager : MonoBehaviour
         return true;
     }
 
+    // =========================================================
+    // REMOVE
+    // =========================================================
+
     public void RemoveTurret(
         TurretData turret
     )
@@ -232,16 +509,24 @@ public class InventoryManager : MonoBehaviour
             return;
 
         if (
-            selectedTurrets
-                .Contains(turret))
-        {
-            selectedTurrets.Remove(
+            !selectedTurrets.Contains(
                 turret
-            );
-
-            Save();
+            )
+        )
+        {
+            return;
         }
+
+        selectedTurrets.Remove(
+            turret
+        );
+
+        Save();
     }
+
+    // =========================================================
+    // GET SELECTED
+    // =========================================================
 
     public TurretData GetSelectedTurret(
         int index
@@ -252,13 +537,18 @@ public class InventoryManager : MonoBehaviour
 
         if (
             index >=
-            selectedTurrets.Count)
+            selectedTurrets.Count
+        )
         {
             return null;
         }
 
         return selectedTurrets[index];
     }
+
+    // =========================================================
+    // IS SELECTED
+    // =========================================================
 
     public bool IsTurretSelected(
         TurretData turret
@@ -267,9 +557,14 @@ public class InventoryManager : MonoBehaviour
         if (turret == null)
             return false;
 
-        return selectedTurrets
-            .Contains(turret);
+        return selectedTurrets.Contains(
+            turret
+        );
     }
+
+    // =========================================================
+    // IS UNLOCKED
+    // =========================================================
 
     public bool IsTurretUnlocked(
         TurretData turret
@@ -278,9 +573,14 @@ public class InventoryManager : MonoBehaviour
         if (turret == null)
             return false;
 
-        return unlockedTurrets
-            .Contains(turret);
+        return unlockedTurrets.Contains(
+            turret
+        );
     }
+
+    // =========================================================
+    // GET COUNTS
+    // =========================================================
 
     public int GetSelectedCount()
     {
@@ -292,12 +592,129 @@ public class InventoryManager : MonoBehaviour
         return unlockedTurrets.Count;
     }
 
+    // =========================================================
+    // SAVE
+    // =========================================================
+
     public void Save()
     {
-        if (GameSaveSystem.Instance != null)
+        InventorySaveData data =
+            new InventorySaveData();
+
+        foreach (
+            TurretData turret
+            in unlockedTurrets
+        )
         {
-            GameSaveSystem.Instance
-                .SaveAll();
+            if (turret == null)
+                continue;
+
+            if (
+                string.IsNullOrEmpty(
+                    turret.turretID
+                )
+            )
+            {
+                continue;
+            }
+
+            if (
+                !data.unlockedTurrets
+                .Contains(
+                    turret.turretID
+                )
+            )
+            {
+                data.unlockedTurrets.Add(
+                    turret.turretID
+                );
+            }
         }
+
+        foreach (
+            TurretData turret
+            in selectedTurrets
+        )
+        {
+            if (turret == null)
+                continue;
+
+            if (
+                string.IsNullOrEmpty(
+                    turret.turretID
+                )
+            )
+            {
+                continue;
+            }
+
+            if (
+                !data.selectedTurrets
+                .Contains(
+                    turret.turretID
+                )
+            )
+            {
+                data.selectedTurrets.Add(
+                    turret.turretID
+                );
+            }
+        }
+
+        string json =
+            JsonUtility.ToJson(
+                data
+            );
+
+        PlayerPrefs.SetString(
+            SAVE_KEY,
+            json
+        );
+
+        PlayerPrefs.Save();
+
+        Debug.Log(
+            "ИНВЕНТАРЬ СОХРАНЕН | unlocked = " +
+            data.unlockedTurrets.Count +
+            " | selected = " +
+            data.selectedTurrets.Count
+        );
+    }
+
+    // =========================================================
+    // DELETE SAVE
+    // =========================================================
+
+    public void DeleteSave()
+    {
+        PlayerPrefs.DeleteKey(
+            SAVE_KEY
+        );
+
+        // Удаляем старую версию,
+        // чтобы она больше не вмешивалась.
+        PlayerPrefs.DeleteKey(
+            "PLAYER_TURRET_SAVE_V1"
+        );
+
+        PlayerPrefs.Save();
+
+        DataLoaded = false;
+
+        unlockedTurrets.Clear();
+        selectedTurrets.Clear();
+
+        Debug.Log(
+            "INVENTORY SAVE DELETED."
+        );
+    }
+
+    // =========================================================
+    // QUIT
+    // =========================================================
+
+    private void OnApplicationQuit()
+    {
+        Save();
     }
 }

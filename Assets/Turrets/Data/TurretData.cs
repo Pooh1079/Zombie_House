@@ -20,16 +20,15 @@ public class TurretData : ScriptableObject
 
     [Header("Basic")]
     public string turretName;
-
     public Sprite icon;
-
     public GameObject turretPrefab;
 
     [Header("Build")]
     public int buildPrice = 100;
 
     [Header("Rarity")]
-    public TurretRarity rarity = TurretRarity.Common;
+    public TurretRarity rarity =
+        TurretRarity.Common;
 
     [Header("First Launch")]
     public bool unlocked = false;

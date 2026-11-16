@@ -5,128 +5,354 @@ public class TurretUpgradePanel : MonoBehaviour
 {
     public static TurretUpgradePanel Instance;
 
-
     [Header("UI")]
     public GameObject panel;
-    public TMP_Text turretNameText;
-    public TMP_Text upgradeText;
-    public TMP_Text sellText;
 
+    public TMP_Text turretNameText;
+
+    public TMP_Text upgradeText;
+
+    public TMP_Text sellText;
 
     private Turret currentTurret;
 
 
+    // =========================================================
+    // AWAKE
+    // =========================================================
 
-    void Awake()
+    private void Awake()
     {
         Instance = this;
-        panel.SetActive(false);
+
+        if (panel != null)
+            panel.SetActive(false);
     }
 
 
+    // =========================================================
+    // OPEN
+    // =========================================================
 
-    public void Open(Turret turret)
+    public void Open(
+        Turret turret
+    )
     {
-        currentTurret = turret;
+        if (turret == null)
+            return;
+
+        if (turret.levels == null ||
+            turret.levels.Count == 0)
+        {
+            return;
+        }
+
+        currentTurret =
+            turret;
+
+        if (panel != null)
+            panel.SetActive(true);
+
+        UpdatePanel();
+    }
 
 
-        panel.SetActive(true);
+    // =========================================================
+    // UPDATE PANEL
+    // =========================================================
 
+    private void UpdatePanel()
+    {
+        if (currentTurret == null)
+            return;
+
+        if (currentTurret.levels == null ||
+            currentTurret.levels.Count == 0)
+        {
+            return;
+        }
+
+        int levelIndex =
+            Mathf.Clamp(
+                currentTurret.currentLevel,
+                0,
+                currentTurret.levels.Count - 1
+            );
 
         TurretLevel level =
-            turret.levels[turret.currentLevel];
+            currentTurret.levels[levelIndex];
 
 
-        turretNameText.text =
-            turret.name +
-            " LV " +
-            (turret.currentLevel + 1);
+        // -----------------------------------------------------
+        // NAME
+        // -----------------------------------------------------
 
-
-
-        if (turret.currentLevel < turret.levels.Count - 1)
+        if (turretNameText != null)
         {
-            upgradeText.text =
-                "Прокачать: " +
-                turret.levels[turret.currentLevel + 1].upgradePrice;
-        }
-        else
-        {
-            upgradeText.text =
-                "MAX";
+            string turretName =
+                currentTurret.turretData != null
+                    ? currentTurret.turretData.turretName
+                    : currentTurret.name;
+
+            turretNameText.text =
+                turretName +
+                " LV " +
+                (levelIndex + 1);
         }
 
 
-        sellText.text =
-            "Продать: " +
-            level.sellPrice;
+        // -----------------------------------------------------
+        // UPGRADE
+        // -----------------------------------------------------
+
+        if (upgradeText != null)
+        {
+            if (
+                levelIndex <
+                currentTurret.levels.Count - 1
+            )
+            {
+                int price =
+                    currentTurret.levels[
+                        levelIndex + 1
+                    ].upgradePrice;
+
+                upgradeText.text =
+                    "УЛУЧШИТЬ: " +
+                    price +
+                    "$";
+            }
+            else
+            {
+                upgradeText.text =
+                    "MAX";
+            }
+        }
+
+
+        // -----------------------------------------------------
+        // SELL
+        // -----------------------------------------------------
+
+        if (sellText != null)
+        {
+            sellText.text =
+                "ПРОДАТЬ: " +
+                level.sellPrice +
+                "$";
+        }
+
+
+        // -----------------------------------------------------
+        // RANGE
+        // -----------------------------------------------------
+
+        currentTurret.ShowRange();
+
+
+        // -----------------------------------------------------
+        // ROTATION BUTTON
+        // -----------------------------------------------------
+
+        currentTurret.ShowRotationButton();
     }
 
 
-
+    // =========================================================
+    // UPGRADE
+    // =========================================================
 
     public void Upgrade()
     {
         if (currentTurret == null)
             return;
 
-
-        if (currentTurret.currentLevel >= currentTurret.levels.Count - 1)
+        if (currentTurret.levels == null ||
+            currentTurret.levels.Count == 0)
+        {
             return;
+        }
+
+        if (
+            currentTurret.currentLevel >=
+            currentTurret.levels.Count - 1
+        )
+        {
+            return;
+        }
 
 
-
+        // Цена СЛЕДУЮЩЕГО уровня.
         int price =
-        currentTurret.levels[currentTurret.currentLevel + 1].upgradePrice;
+            currentTurret.levels[
+                currentTurret.currentLevel + 1
+            ].upgradePrice;
 
 
+        // -----------------------------------------------------
+        // Ищем MoneyManager.
+        // -----------------------------------------------------
 
         MoneyManager money =
-        FindObjectOfType<MoneyManager>();
+            FindFirstObjectByType<MoneyManager>();
 
-
-        if (money != null)
+        if (money == null)
         {
-            if (money.SpendMoney(price))
-            {
-                currentTurret.Upgrade();
-                Open(currentTurret);
-            }
+            Debug.LogError(
+                "TurretUpgradePanel: MoneyManager не найден!"
+            );
+
+            return;
         }
+
+
+        // -----------------------------------------------------
+        // СНАЧАЛА списываем деньги.
+        // Если денег нет — ничего больше не делаем.
+        // -----------------------------------------------------
+
+        bool paid =
+            money.SpendMoney(price);
+
+        if (!paid)
+        {
+            Debug.Log(
+                "TurretUpgradePanel: недостаточно денег."
+            );
+
+            return;
+        }
+
+
+        // -----------------------------------------------------
+        // Только после успешной оплаты прокачиваем.
+        // -----------------------------------------------------
+
+        currentTurret.Upgrade();
+
+
+        // Обновляем UI.
+        UpdatePanel();
     }
 
 
-
+    // =========================================================
+    // SELL
+    // =========================================================
 
     public void Sell()
     {
         if (currentTurret == null)
             return;
 
+        if (currentTurret.levels == null ||
+            currentTurret.levels.Count == 0)
+        {
+            return;
+        }
+
+
+        int levelIndex =
+            Mathf.Clamp(
+                currentTurret.currentLevel,
+                0,
+                currentTurret.levels.Count - 1
+            );
+
+        TurretLevel level =
+            currentTurret.levels[levelIndex];
+
+
+        // -----------------------------------------------------
+        // Возвращаем деньги.
+        // -----------------------------------------------------
 
         MoneyManager money =
-        FindObjectOfType<MoneyManager>();
-
+            FindFirstObjectByType<MoneyManager>();
 
         if (money != null)
         {
             money.AddMoney(
-                currentTurret.levels[currentTurret.currentLevel].sellPrice
+                Mathf.Max(
+                    0,
+                    level.sellPrice
+                )
+            );
+        }
+        else
+        {
+            Debug.LogError(
+                "TurretUpgradePanel: MoneyManager не найден!"
             );
         }
 
 
-        Destroy(currentTurret.gameObject);
+        // -----------------------------------------------------
+        // Удаляем BuildBlock возле турели.
+        // -----------------------------------------------------
+
+        Collider2D[] hits =
+            Physics2D.OverlapCircleAll(
+                currentTurret.transform.position,
+                0.3f
+            );
+
+        foreach (
+            Collider2D hit
+            in hits
+        )
+        {
+            if (hit == null)
+                continue;
+
+            BuildBlock block =
+                hit.GetComponent<BuildBlock>();
+
+            if (block != null)
+            {
+                Destroy(
+                    block.gameObject
+                );
+            }
+        }
+
+
+        // -----------------------------------------------------
+        // Убираем UI и кнопку.
+        // -----------------------------------------------------
+
+        currentTurret.HideRotationButton();
+        currentTurret.HideRange();
+
+
+        // -----------------------------------------------------
+        // Уничтожаем турель.
+        // -----------------------------------------------------
+
+        Destroy(
+            currentTurret.gameObject
+        );
+
+        currentTurret = null;
 
         Close();
     }
 
 
-
+    // =========================================================
+    // CLOSE
+    // =========================================================
 
     public void Close()
     {
-        panel.SetActive(false);
+        if (currentTurret != null)
+        {
+            currentTurret.HideRotationButton();
+            currentTurret.HideRange();
+        }
+
+        if (panel != null)
+            panel.SetActive(false);
 
         currentTurret = null;
     }

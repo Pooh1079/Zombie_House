@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   turretID: samodelnaya_turret
   turretName: Samodelnio
-  icon: {fileID: -3159231660436344430, guid: ed980df2a91e8894688e4edefb03721e, type: 3}
+  icon: {fileID: -8117031206487733532, guid: e9cd5d09bebe65b48b94b97b6ddaa842, type: 3}
   turretPrefab: {fileID: 8245526154123866870, guid: 5e17da430cd0b7d42bb4d511ddca0004, type: 3}
-  buildPrice: 75
-  requiredXP: 0
+  buildPrice: 50
   rarity: 1
   unlocked: 1

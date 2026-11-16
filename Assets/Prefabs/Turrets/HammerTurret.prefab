@@ -1,0 +1,443 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &55355999864102541
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3931696154190708016}
+  - component: {fileID: 2224972716646475714}
+  - component: {fileID: 938867362313592201}
+  - component: {fileID: 6815118632721813102}
+  - component: {fileID: 6636694811609808195}
+  m_Layer: 0
+  m_Name: HammerTurret
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3931696154190708016
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 55355999864102541}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.5088, y: -1.5098, z: 0}
+  m_LocalScale: {x: 0.7831945, y: 0.7350407, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1781235001697058380}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &2224972716646475714
+SpriteRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 55355999864102541}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 3
+  m_Sprite: {fileID: 6076296146661027096, guid: c8b426f8b05907044ac9d9cb01604fed, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_MaskInteraction: 0
+  m_SpriteSortPoint: 0
+--- !u!114 &938867362313592201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 55355999864102541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f95ad991034709744a914668a093ff24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  turret: {fileID: 0}
+  hammerPivot: {fileID: 1781235001697058380}
+  hammerVisual: {fileID: 1670504370504063272}
+  baseSpriteRenderer: {fileID: 2224972716646475714}
+--- !u!114 &6815118632721813102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 55355999864102541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcacc7db74ca6054580a19068db3b265, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  turretData: {fileID: 11400000, guid: 4e3f786de43f989498bda9c215dd5a12, type: 2}
+  levels:
+  - damage: 2.5
+    range: 1.3
+    fireRate: 1.3
+    maxHP: 4
+    stunDuration: 5
+    upgradePrice: 30
+    sellPrice: 5
+    sprite: {fileID: 6076296146661027096, guid: c8b426f8b05907044ac9d9cb01604fed, type: 3}
+    scale: {x: 0.8, y: 0.8, z: 0.8}
+    useSeparateVisual: 0
+    baseSprite: {fileID: 0}
+    baseScale: {x: 1, y: 1, z: 1}
+    bodySprite: {fileID: 0}
+    bodyScale: {x: 1, y: 1, z: 1}
+    projectilePrefab: {fileID: 0}
+    useProjectileArc: 0
+    projectileArcHeight: 0
+    splashEnabled: 0
+    splashRadius: 0
+    splashDamage: 0
+    showSplashPreview: 0
+    splashPrefab: {fileID: 0}
+    useSeparateSplashProjectile: 0
+    splashProjectilePrefab: {fileID: 0}
+    splashProjectileDamage: 0
+    splashProjectileRadius: 1.5
+    poisonEnabled: 0
+    poisonRadius: 0
+    poisonDamage: 0
+    poisonDuration: 0
+    poisonTickInterval: 0
+    useSeparatePoisonProjectile: 0
+    poisonProjectilePrefab: {fileID: 0}
+    poisonProjectileDamage: 0
+    poisonProjectileRadius: 1.5
+    hammerAOEEnabled: 1
+    hammerAOEAngle: 360
+    hammerBaseSprite: {fileID: 6076296146661027096, guid: c8b426f8b05907044ac9d9cb01604fed, type: 3}
+    hammerSprite: {fileID: -3348433138701358580, guid: d3db5f700ad12c140952bb42beb6cf31, type: 3}
+    hammerScale: {x: 1, y: 1, z: 1}
+    shootSound: {fileID: 0}
+  - damage: 3.5
+    range: 1.4
+    fireRate: 1.3
+    maxHP: 4
+    stunDuration: 5
+    upgradePrice: 35
+    sellPrice: 10
+    sprite: {fileID: 1595249325315925035, guid: 000e3ff69c63618438db357924aa07df, type: 3}
+    scale: {x: 0.8, y: 0.8, z: 0.8}
+    useSeparateVisual: 0
+    baseSprite: {fileID: 0}
+    baseScale: {x: 1, y: 1, z: 1}
+    bodySprite: {fileID: 0}
+    bodyScale: {x: 1, y: 1, z: 1}
+    projectilePrefab: {fileID: 0}
+    useProjectileArc: 0
+    projectileArcHeight: 0
+    splashEnabled: 0
+    splashRadius: 0
+    splashDamage: 0
+    showSplashPreview: 0
+    splashPrefab: {fileID: 0}
+    useSeparateSplashProjectile: 0
+    splashProjectilePrefab: {fileID: 0}
+    splashProjectileDamage: 0
+    splashProjectileRadius: 1.5
+    poisonEnabled: 0
+    poisonRadius: 0
+    poisonDamage: 0
+    poisonDuration: 0
+    poisonTickInterval: 0
+    useSeparatePoisonProjectile: 0
+    poisonProjectilePrefab: {fileID: 0}
+    poisonProjectileDamage: 0
+    poisonProjectileRadius: 1.5
+    hammerAOEEnabled: 1
+    hammerAOEAngle: 360
+    hammerBaseSprite: {fileID: 1595249325315925035, guid: 000e3ff69c63618438db357924aa07df, type: 3}
+    hammerSprite: {fileID: -4409970022775469814, guid: 78c9a1d8e85b74047bd56bc1a6c97daa, type: 3}
+    hammerScale: {x: 1, y: 1, z: 1}
+    shootSound: {fileID: 0}
+  - damage: 4
+    range: 1.5
+    fireRate: 1.4
+    maxHP: 4
+    stunDuration: 5
+    upgradePrice: 50
+    sellPrice: 15
+    sprite: {fileID: -4528139815341997020, guid: 495c247d8f4a8d74ead2bf7990a1d9ee, type: 3}
+    scale: {x: 0.8, y: 0.8, z: 0.8}
+    useSeparateVisual: 0
+    baseSprite: {fileID: 0}
+    baseScale: {x: 1, y: 1, z: 1}
+    bodySprite: {fileID: 0}
+    bodyScale: {x: 1, y: 1, z: 1}
+    projectilePrefab: {fileID: 0}
+    useProjectileArc: 0
+    projectileArcHeight: 0
+    splashEnabled: 0
+    splashRadius: 0
+    splashDamage: 0
+    showSplashPreview: 0
+    splashPrefab: {fileID: 0}
+    useSeparateSplashProjectile: 0
+    splashProjectilePrefab: {fileID: 0}
+    splashProjectileDamage: 0
+    splashProjectileRadius: 1.5
+    poisonEnabled: 0
+    poisonRadius: 0
+    poisonDamage: 0
+    poisonDuration: 0
+    poisonTickInterval: 0
+    useSeparatePoisonProjectile: 0
+    poisonProjectilePrefab: {fileID: 0}
+    poisonProjectileDamage: 0
+    poisonProjectileRadius: 1.5
+    hammerAOEEnabled: 1
+    hammerAOEAngle: 360
+    hammerBaseSprite: {fileID: -4528139815341997020, guid: 495c247d8f4a8d74ead2bf7990a1d9ee, type: 3}
+    hammerSprite: {fileID: 2880384719871794468, guid: 260fb7a088c8cc64095c8249b203a7e7, type: 3}
+    hammerScale: {x: 1, y: 1, z: 1}
+    shootSound: {fileID: 0}
+  - damage: 5
+    range: 1.6
+    fireRate: 1.45
+    maxHP: 4
+    stunDuration: 5
+    upgradePrice: 60
+    sellPrice: 5
+    sprite: {fileID: 1917208510810705780, guid: 5ba2fc5701c413c4ca44c897210b73fa, type: 3}
+    scale: {x: 0.8, y: 0.8, z: 0.8}
+    useSeparateVisual: 0
+    baseSprite: {fileID: 0}
+    baseScale: {x: 1, y: 1, z: 1}
+    bodySprite: {fileID: 0}
+    bodyScale: {x: 1, y: 1, z: 1}
+    projectilePrefab: {fileID: 0}
+    useProjectileArc: 0
+    projectileArcHeight: 0
+    splashEnabled: 0
+    splashRadius: 0
+    splashDamage: 0
+    showSplashPreview: 0
+    splashPrefab: {fileID: 0}
+    useSeparateSplashProjectile: 0
+    splashProjectilePrefab: {fileID: 0}
+    splashProjectileDamage: 0
+    splashProjectileRadius: 1.5
+    poisonEnabled: 0
+    poisonRadius: 0
+    poisonDamage: 0
+    poisonDuration: 0
+    poisonTickInterval: 0
+    useSeparatePoisonProjectile: 0
+    poisonProjectilePrefab: {fileID: 0}
+    poisonProjectileDamage: 0
+    poisonProjectileRadius: 1.5
+    hammerAOEEnabled: 1
+    hammerAOEAngle: 360
+    hammerBaseSprite: {fileID: 1917208510810705780, guid: 5ba2fc5701c413c4ca44c897210b73fa, type: 3}
+    hammerSprite: {fileID: -5819352814164656937, guid: 09bc8c941555092499fb6f4b83fdf66c, type: 3}
+    hammerScale: {x: 1, y: 1, z: 1}
+    shootSound: {fileID: 0}
+  currentLevel: 0
+  trackTarget: 1
+  zombieLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  targetSearchInterval: 0.1
+  turretVisual: {fileID: 3931696154190708016}
+  visualAimOffset: {x: 0, y: 0, z: 0}
+  baseVisual: {fileID: 3931696154190708016}
+  bodyVisual: {fileID: 0}
+  hammerVisual: {fileID: 1670504370504063272}
+  firePoint: {fileID: 0}
+  rangeCirclePrefab: {fileID: 6637982351050792126, guid: a3059e510e5704449981424b4037f97b, type: 3}
+  alwaysShowRange: 1
+  rangeIsRadius: 1
+  rangeSortingLayer: Default
+  rangeOrderInLayer: 3
+  createRotationButton: 1
+  rotationButtonSize: 70
+  rotationButtonOffset: {x: 0, y: 1.2, z: 0}
+  manualRotationStep: 90
+  createInvisibleSelectionButton: 1
+  selectionButtonSize: {x: 85, y: 85}
+  audioSource: {fileID: 0}
+--- !u!114 &6636694811609808195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 55355999864102541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff02b634cb8cddd44bb6b6f2a7a24baa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  blocked: 1
+--- !u!1 &2730113789288620709
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1670504370504063272}
+  - component: {fileID: 8141878907996124042}
+  m_Layer: 0
+  m_Name: HammerVisual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1670504370504063272
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2730113789288620709}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.01, y: 0.78, z: 0}
+  m_LocalScale: {x: 2.0184226, y: 2.5996215, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1781235001697058380}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &8141878907996124042
+SpriteRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2730113789288620709}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 5
+  m_Sprite: {fileID: -3348433138701358580, guid: d3db5f700ad12c140952bb42beb6cf31, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_MaskInteraction: 0
+  m_SpriteSortPoint: 0
+--- !u!1 &7243479923594202896
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1781235001697058380}
+  m_Layer: 0
+  m_Name: HammerPivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1781235001697058380
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7243479923594202896}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1670504370504063272}
+  m_Father: {fileID: 3931696154190708016}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
