@@ -9,18 +9,17 @@ public class CaseShopManager : MonoBehaviour
     [Header("Cases")]
     public CaseData[] cases;
 
-    [Header("Result UI")]
-    public GameObject resultRoot;
-    public Image resultImage;
-    public TextMeshProUGUI resultNameText;
-    public Button closeButton;
-
     [Header("Slots")]
     public CaseSlotManager slotManager;
 
-    private CaseData currentCase;
-    private CaseReward selectedReward;
-    private bool selectedNone;
+    [Header("Money UI (в магазине)")]
+    [Tooltip("Текст с количеством монет в магазине")]
+    public TextMeshProUGUI coinsText;
+
+    [Header("Purchase Dialog")]
+    [Tooltip("Префаб или объект диалога подтверждения. Если null — создастся автоматически.")]
+    public CasePurchaseDialog purchaseDialog;
+
     private bool caseOpening;
     private int currentCaseIndex = -1;
 
@@ -29,7 +28,7 @@ public class CaseShopManager : MonoBehaviour
     {
         if (Instance != null) return;
 
-        CaseShopManager existing = FindObjectOfType<CaseShopManager>();
+        CaseShopManager existing = FindFirstObjectByType<CaseShopManager>();
         if (existing != null) return;
 
         GameObject gm = new GameObject("CaseShopManager (auto)");
@@ -46,19 +45,27 @@ public class CaseShopManager : MonoBehaviour
         }
 
         Instance = this;
-        DontDestroyOnLoad(gameObject);  // ⚠️ ЖИВЁТ МЕЖДУ СЦЕНАМИ
+
+        if (transform.parent != null)
+            transform.SetParent(null);
+
+        DontDestroyOnLoad(gameObject);
     }
 
     private void Start()
     {
-        if (closeButton != null)
-        {
-            closeButton.onClick.RemoveAllListeners();
-            closeButton.onClick.AddListener(CloseCase);
-        }
+        UpdateCoinsUI();
+    }
 
-        if (resultRoot != null)
-            resultRoot.SetActive(false);
+    public void UpdateCoinsUI()
+    {
+        if (coinsText == null) return;
+
+        int coins = (CoinManager.Instance != null)
+            ? CoinManager.Instance.GetCoins()
+            : 0;
+
+        coinsText.text = coins.ToString();
     }
 
     public void OpenCase1() { OpenCase(0); }
@@ -66,16 +73,33 @@ public class CaseShopManager : MonoBehaviour
     public void OpenCase3() { OpenCase(2); }
     public void OpenCase4() { OpenCase(3); }
 
+    /// <summary>
+    /// При клике на кейс — НЕ открываем, а показываем диалог подтверждения.
+    /// </summary>
     public void OpenCase(int caseIndex)
     {
         if (caseOpening) return;
 
-        if (cases == null || cases.Length == 0) return;
-        if (caseIndex < 0 || caseIndex >= cases.Length) return;
+        if (cases == null || cases.Length == 0)
+        {
+            Debug.LogWarning("[CASE] cases пуст!");
+            return;
+        }
 
-        currentCase = cases[caseIndex];
-        if (currentCase == null) return;
+        if (caseIndex < 0 || caseIndex >= cases.Length)
+        {
+            Debug.LogWarning($"[CASE] caseIndex {caseIndex} вне диапазона (0..{cases.Length - 1})");
+            return;
+        }
 
+        CaseData currentCase = cases[caseIndex];
+        if (currentCase == null)
+        {
+            Debug.LogWarning($"[CASE] cases[{caseIndex}] = null!");
+            return;
+        }
+
+        // Бесплатный кейс (FREE MODE) — покупать не надо, сразу кладём в инвентарь
         bool isFree = false;
 
         if (slotManager != null && slotManager.slots != null)
@@ -87,93 +111,93 @@ public class CaseShopManager : MonoBehaviour
             }
         }
 
-        if (!isFree)
+        if (isFree)
         {
-            if (CoinManager.Instance == null) return;
-
-            bool bought = CoinManager.Instance.TrySpendCoins(currentCase.price);
-            if (!bought) return;
+            ConfirmPurchase(currentCase, caseIndex, 0);
+            return;
         }
 
-        RollReward();
+        // Показываем диалог
+        EnsureDialog();
+
+        if (purchaseDialog == null)
+        {
+            Debug.LogError("[CASE] Не удалось создать диалог покупки!");
+            return;
+        }
 
         caseOpening = true;
         currentCaseIndex = caseIndex;
 
-        ShowResult();
+        purchaseDialog.Show(
+            currentCase,
+            onYes: () =>
+            {
+                caseOpening = false;
+                ConfirmPurchase(currentCase, caseIndex, currentCase.price);
+            },
+            onNo: () =>
+            {
+                caseOpening = false;
+                currentCaseIndex = -1;
+                Debug.Log("[CASE] Покупка отменена.");
+            }
+        );
+    }
 
+    /// <summary>
+    /// Вызывается после подтверждения (или для бесплатного кейса).
+    /// Списывает деньги и кладёт кейс в StorageManager.
+    /// </summary>
+    private void ConfirmPurchase(CaseData currentCase, int caseIndex, int price)
+    {
+        if (price > 0)
+        {
+            if (CoinManager.Instance == null)
+            {
+                Debug.LogWarning("[CASE] CoinManager.Instance = null, не могу списать деньги!");
+                return;
+            }
+
+            bool bought = CoinManager.Instance.TrySpendCoins(price);
+            if (!bought)
+            {
+                Debug.Log($"[CASE] Не хватает денег. Цена: {price}, есть: {CoinManager.Instance.GetCoins()}");
+                return;
+            }
+
+            UpdateCoinsUI();
+        }
+
+        // Кладём кейс в инвентарь (StorageManager)
+        if (StorageManager.Instance != null)
+        {
+            StorageManager.Instance.AddCase(currentCase, 1);
+            Debug.Log($"[CASE] Кейс '{currentCase.caseName}' добавлен в инвентарь.");
+        }
+        else
+        {
+            Debug.LogError("[CASE] StorageManager.Instance = null! Кейс не добавлен.");
+        }
+
+        // Уведомляем слоты (для FREE MODE счётчика)
         if (slotManager != null)
             slotManager.NotifyCaseOpened(caseIndex);
-    }
 
-    private void RollReward()
-    {
-        selectedReward = null;
-        selectedNone = false;
-
-        if (currentCase == null) { selectedNone = true; return; }
-
-        float totalChance = Mathf.Max(0f, currentCase.noneChance);
-
-        if (currentCase.rewards != null)
-        {
-            foreach (CaseReward reward in currentCase.rewards)
-            {
-                if (reward == null || reward.turret == null) continue;
-                if (reward.chance <= 0f) continue;
-                totalChance += reward.chance;
-            }
-        }
-
-        if (totalChance <= 0f) { selectedNone = true; return; }
-
-        float roll = Random.Range(0f, totalChance);
-        float cur = 0f;
-
-        cur += Mathf.Max(0f, currentCase.noneChance);
-        if (roll < cur) { selectedNone = true; return; }
-
-        if (currentCase.rewards != null)
-        {
-            foreach (CaseReward reward in currentCase.rewards)
-            {
-                if (reward == null || reward.turret == null) continue;
-                if (reward.chance <= 0f) continue;
-
-                cur += reward.chance;
-                if (roll < cur) { selectedReward = reward; return; }
-            }
-        }
-
-        selectedNone = true;
-    }
-
-    private void ShowResult()
-    {
-        if (resultRoot != null) resultRoot.SetActive(true);
-
-        if (selectedNone || selectedReward == null || selectedReward.turret == null)
-        {
-            if (resultImage != null) resultImage.sprite = null;
-            if (resultNameText != null) resultNameText.text = "Ничего не выпало";
-            return;
-        }
-
-        TurretData turret = selectedReward.turret;
-
-        if (InventoryManager.Instance != null)
-            InventoryManager.Instance.UnlockTurret(turret);
-
-        if (resultImage != null) resultImage.sprite = turret.icon;
-        if (resultNameText != null) resultNameText.text = turret.turretName;
-    }
-
-    public void CloseCase()
-    {
-        caseOpening = false;
         currentCaseIndex = -1;
+    }
 
-        if (resultRoot != null)
-            resultRoot.SetActive(false);
+    private void EnsureDialog()
+    {
+        if (purchaseDialog != null) return;
+
+        purchaseDialog = FindFirstObjectByType<CasePurchaseDialog>();
+
+        if (purchaseDialog == null)
+        {
+            GameObject go = new GameObject("CasePurchaseDialog");
+            purchaseDialog = go.AddComponent<CasePurchaseDialog>();
+            purchaseDialog.BuildUI();
+        }
     }
 }

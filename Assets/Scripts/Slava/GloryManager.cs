@@ -8,16 +8,12 @@ public class GloryManager : MonoBehaviour
     {
         get
         {
+            // ❗ НЕ создаём лениво — иначе при выгрузке сцены
+            // получаем "Some objects were not cleaned up: GloryManager".
+            // Просто ищем в сцене. Если нет — вернём null.
             if (_instance == null)
-            {
-                _instance = FindObjectOfType<GloryManager>();
-                if (_instance == null)
-                {
-                    var go = new GameObject("GloryManager");
-                    _instance = go.AddComponent<GloryManager>();
-                    Debug.Log("[GLORY] Instance создан лениво.");
-                }
-            }
+                _instance = FindFirstObjectByType<GloryManager>();
+
             return _instance;
         }
     }
@@ -51,6 +47,12 @@ public class GloryManager : MonoBehaviour
         }
 
         _instance = this;
+
+        // DontDestroyOnLoad работает только для root-объектов.
+        // Если GloryManager лежит внутри Canvas или другого родителя — отвязываем.
+        if (transform.parent != null)
+            transform.SetParent(null);
+
         DontDestroyOnLoad(gameObject);
 
         EnsureRewardsArray();

@@ -354,7 +354,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 449380984}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 1674.8512, y: 533.1563, z: -4.240548}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1430,7 +1430,7 @@ MonoBehaviour:
   - {fileID: 1405353380}
   - {fileID: 1249929668}
   - {fileID: 458255182}
-  cardsPerPage: 6
+  cardsPerPage: 8
   upButton: {fileID: 1823572030}
   downButton: {fileID: 1369415301}
 --- !u!4 &1007779065

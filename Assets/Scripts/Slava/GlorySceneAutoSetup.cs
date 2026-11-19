@@ -40,8 +40,36 @@ public class GlorySceneAutoSetup : MonoBehaviour
     private readonly List<LevelCircle> circles = new List<LevelCircle>();
     private bool subscribed = false;
 
+    // ❗ Защита: имя сцены, где скрипт имеет право строить UI.
+    private const string ALLOWED_SCENE = "GloryMenu";
+
+    private void Awake()
+    {
+        // Если мы НЕ в GloryMenu — на всякий случай убираем
+        // возможные остатки UI GloryMenu, которые могли остаться
+        // от предыдущей сцены (наложение на MainMenu).
+        string currentScene = SceneManager.GetActiveScene().name;
+
+        if (currentScene != ALLOWED_SCENE)
+        {
+            CleanupGloryMenuUI();
+        }
+    }
+
     private void Start()
     {
+        string currentScene = SceneManager.GetActiveScene().name;
+
+        if (currentScene != ALLOWED_SCENE)
+        {
+            Debug.LogWarning(
+                $"[GLORY SETUP] Скрипт в сцене '{currentScene}', а должен быть в '{ALLOWED_SCENE}'. " +
+                "Отключаюсь, чтобы не строить UI поверх."
+            );
+            enabled = false;
+            return;
+        }
+
         if (GloryManager.Instance == null)
         {
             Debug.LogError("[GLORY SETUP] GloryManager.Instance == null!");
@@ -54,7 +82,7 @@ public class GlorySceneAutoSetup : MonoBehaviour
             subscribed = true;
         }
 
-        canvas = FindObjectOfType<Canvas>();
+        canvas = FindFirstObjectByType<Canvas>();
         if (canvas == null)
         {
             GameObject cgo = new GameObject("GloryCanvas",
@@ -66,7 +94,7 @@ public class GlorySceneAutoSetup : MonoBehaviour
             cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             cs.referenceResolution = new Vector2(1920, 1080);
 
-            if (FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
+            if (FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
             {
                 new GameObject("EventSystem",
                     typeof(UnityEngine.EventSystems.EventSystem),
@@ -77,6 +105,34 @@ public class GlorySceneAutoSetup : MonoBehaviour
         CleanupOldObjects(canvas);
         BuildScene(canvas);
         RefreshAll();
+    }
+
+    /// <summary>
+    /// Удаляет все возможные остатки UI GloryMenu с любых канвасов в сцене.
+    /// Вызывается, если мы НЕ в GloryMenu.
+    /// </summary>
+    private void CleanupGloryMenuUI()
+    {
+        string[] names = { "GloryBackground", "GloryScroll", "GloryBackButton" };
+
+        Canvas[] canvases = FindObjectsByType<Canvas>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None);
+
+        foreach (Canvas c in canvases)
+        {
+            if (c == null) continue;
+
+            foreach (string n in names)
+            {
+                Transform t = c.transform.Find(n);
+                if (t != null)
+                {
+                    Debug.Log($"[GLORY SETUP] Удаляю остаток UI '{n}' из сцены '{SceneManager.GetActiveScene().name}'");
+                    Destroy(t.gameObject);
+                }
+            }
+        }
     }
 
     private void OnDestroy()
@@ -294,16 +350,32 @@ public class GlorySceneAutoSetup : MonoBehaviour
 
     private void GoBack()
     {
-        Debug.Log($"[GLORY] Кнопка Назад нажата. Загружаю сцену '{backSceneName}'...");
+        string currentScene = SceneManager.GetActiveScene().name;
 
-        if (!Application.CanStreamedLevelBeLoaded(backSceneName))
+        string target = backSceneName;
+
+        if (string.IsNullOrWhiteSpace(target) || target == currentScene)
         {
-            Debug.LogError($"[GLORY] Сцены '{backSceneName}' НЕТ в Build Settings! " +
-                           "File → Build Settings → перетащи MainMenu в Scenes In Build.");
+            Debug.LogWarning(
+                $"[GLORY] backSceneName = '{target}' (текущая сцена '{currentScene}'). " +
+                "Принудительно гружу 'MainMenu'."
+            );
+            target = "MainMenu";
+        }
+
+        Debug.Log($"[GLORY] Кнопка Назад: '{currentScene}' → '{target}'");
+
+        if (!Application.CanStreamedLevelBeLoaded(target))
+        {
+            Debug.LogError(
+                $"[GLORY] Сцены '{target}' НЕТ в Build Settings! " +
+                "File → Build Settings → перетащи MainMenu в Scenes In Build."
+            );
             return;
         }
 
-        SceneManager.LoadScene(backSceneName);
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(target);
     }
 
     private void RefreshAll()

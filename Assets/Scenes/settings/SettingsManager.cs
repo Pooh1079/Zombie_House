@@ -19,6 +19,11 @@ public class SettingsManager : MonoBehaviour
 
         Instance = this;
 
+        // DontDestroyOnLoad работает только для root-объектов.
+        // Если SettingsManager лежит внутри Canvas или другого родителя — отвязываем.
+        if (transform.parent != null)
+            transform.SetParent(null);
+
         DontDestroyOnLoad(gameObject);
     }
 

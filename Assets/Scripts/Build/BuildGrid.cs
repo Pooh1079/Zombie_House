@@ -32,6 +32,10 @@ public class BuildGrid : MonoBehaviour
     private List<GameObject> spawnedCells = new List<GameObject>();
     private Sprite cellSprite;
 
+    // Кто именно держит каждую клетку (чтобы корректно снимать блокировку при удалении)
+    private Dictionary<Vector2Int, List<BuildBlocker>> cellBlockers =
+        new Dictionary<Vector2Int, List<BuildBlocker>>();
+
     private void Awake()
     {
         Instance = this;
@@ -40,6 +44,10 @@ public class BuildGrid : MonoBehaviour
 
     public void RegisterOccupied(Vector2Int cell) => occupiedCells.Add(cell);
     public void ClearOccupied() => occupiedCells.Clear();
+
+    // =========================================================
+    // SHOW GRID
+    // =========================================================
 
     public void ShowGrid()
     {
@@ -52,7 +60,7 @@ public class BuildGrid : MonoBehaviour
         // =====================================================
         if (blockByHouse)
         {
-            BaseHealth house = FindObjectOfType<BaseHealth>();
+            BaseHealth house = FindFirstObjectByType<BaseHealth>();
 
             if (house != null)
             {
@@ -121,7 +129,7 @@ public class BuildGrid : MonoBehaviour
         }
 
         // =====================================================
-        // 3. Камни
+        // 3. Камни + турели + прочее (BuildBlocker)
         // =====================================================
         foreach (Vector2Int cell in occupiedCells)
             blockedSet.Add(cell);
@@ -195,5 +203,171 @@ public class BuildGrid : MonoBehaviour
         tex.Apply();
 
         return Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+    }
+
+    // =========================================================
+    // БЛОКИРОВКА ПО BOUNDS (дом / спавнер / камень с коллайдером)
+    // =========================================================
+
+    public void RegisterOccupiedByBounds(Bounds b, BuildBlocker owner)
+    {
+        int minCX = Mathf.FloorToInt((b.min.x - startPosition.x) / cellSize);
+        int maxCX = Mathf.FloorToInt((b.max.x - startPosition.x - 0.0001f) / cellSize);
+        int minCY = Mathf.FloorToInt((b.min.y - startPosition.y) / cellSize);
+        int maxCY = Mathf.FloorToInt((b.max.y - startPosition.y - 0.0001f) / cellSize);
+
+        for (int cx = minCX; cx <= maxCX; cx++)
+        {
+            for (int cy = minCY; cy <= maxCY; cy++)
+            {
+                if (!CellIntersectsBounds(cx, cy, b)) continue;
+                AddBlockerToCell(cx, cy, owner);
+            }
+        }
+    }
+
+    public void UnregisterOccupiedByBounds(Bounds b, BuildBlocker owner)
+    {
+        int minCX = Mathf.FloorToInt((b.min.x - startPosition.x) / cellSize);
+        int maxCX = Mathf.FloorToInt((b.max.x - startPosition.x - 0.0001f) / cellSize);
+        int minCY = Mathf.FloorToInt((b.min.y - startPosition.y) / cellSize);
+        int maxCY = Mathf.FloorToInt((b.max.y - startPosition.y - 0.0001f) / cellSize);
+
+        for (int cx = minCX; cx <= maxCX; cx++)
+        {
+            for (int cy = minCY; cy <= maxCY; cy++)
+            {
+                if (!CellIntersectsBounds(cx, cy, b)) continue;
+                RemoveBlockerFromCell(cx, cy, owner);
+            }
+        }
+    }
+
+    // =========================================================
+    // БЛОКИРОВКА ПО ТОЧКЕ (турель без коллайдера)
+    // =========================================================
+
+    public void RegisterOccupiedByPoint(Vector3 worldPos, int radius, BuildBlocker owner)
+    {
+        int cx = Mathf.FloorToInt((worldPos.x - startPosition.x) / cellSize);
+        int cy = Mathf.FloorToInt((worldPos.y - startPosition.y) / cellSize);
+
+        for (int x = cx - radius; x <= cx + radius; x++)
+            for (int y = cy - radius; y <= cy + radius; y++)
+                AddBlockerToCell(x, y, owner);
+    }
+
+    public void UnregisterOccupiedByPoint(Vector3 worldPos, int radius, BuildBlocker owner)
+    {
+        int cx = Mathf.FloorToInt((worldPos.x - startPosition.x) / cellSize);
+        int cy = Mathf.FloorToInt((worldPos.y - startPosition.y) / cellSize);
+
+        for (int x = cx - radius; x <= cx + radius; x++)
+            for (int y = cy - radius; y <= cy + radius; y++)
+                RemoveBlockerFromCell(x, y, owner);
+    }
+
+    // =========================================================
+    // ВНУТРЕННЕЕ
+    // =========================================================
+
+    private void AddBlockerToCell(int cx, int cy, BuildBlocker owner)
+    {
+        if (cx < 0 || cx >= width || cy < 0 || cy >= height) return;
+
+        Vector2Int cell = new Vector2Int(cx, cy);
+        occupiedCells.Add(cell);
+
+        if (owner != null)
+        {
+            if (!cellBlockers.TryGetValue(cell, out var list))
+            {
+                list = new List<BuildBlocker>();
+                cellBlockers[cell] = list;
+            }
+            if (!list.Contains(owner)) list.Add(owner);
+        }
+
+        RefreshCellVisual(cx, cy, true);
+    }
+
+    private void RemoveBlockerFromCell(int cx, int cy, BuildBlocker owner)
+    {
+        if (cx < 0 || cx >= width || cy < 0 || cy >= height) return;
+
+        Vector2Int cell = new Vector2Int(cx, cy);
+
+        if (owner != null && cellBlockers.TryGetValue(cell, out var list))
+        {
+            list.Remove(owner);
+            if (list.Count == 0)
+            {
+                cellBlockers.Remove(cell);
+
+                // Освобождать, только если клетку больше никто не держит
+                if (!IsCellBlockedByOtherSystems(cell))
+                    occupiedCells.Remove(cell);
+            }
+        }
+        else if (owner == null)
+        {
+            occupiedCells.Remove(cell);
+        }
+
+        bool stillBlocked = occupiedCells.Contains(cell);
+        RefreshCellVisual(cx, cy, stillBlocked);
+    }
+
+    /// <summary>
+    /// Не занята ли клетка домом или объектом на blockedLayers?
+    /// </summary>
+    private bool IsCellBlockedByOtherSystems(Vector2Int cell)
+    {
+        if (blockByHouse)
+        {
+            BaseHealth house = FindFirstObjectByType<BaseHealth>();
+            if (house != null)
+            {
+                Collider2D houseCol = house.GetComponent<Collider2D>();
+                if (houseCol != null && CellIntersectsBounds(cell.x, cell.y, houseCol.bounds))
+                    return true;
+            }
+        }
+
+        if (blockedLayers.value != 0)
+        {
+            Vector2 cellMin = new Vector2(
+                startPosition.x + cell.x * cellSize,
+                startPosition.y + cell.y * cellSize);
+            Vector2 cellMax = cellMin + Vector2.one * cellSize;
+
+            Collider2D[] hits = Physics2D.OverlapAreaAll(cellMin, cellMax, blockedLayers);
+            if (hits != null && hits.Length > 0) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Перекрашивает клетку на лету, если сетка сейчас отображается.
+    /// </summary>
+    private void RefreshCellVisual(int x, int y, bool blocked)
+    {
+        for (int i = 0; i < spawnedCells.Count; i++)
+        {
+            GameObject cellGO = spawnedCells[i];
+            if (cellGO == null) continue;
+
+            BuildCell cell = cellGO.GetComponent<BuildCell>();
+            if (cell == null) continue;
+            if (cell.gridX != x || cell.gridY != y) continue;
+
+            SpriteRenderer sr = cellGO.GetComponent<SpriteRenderer>();
+            if (sr != null)
+                sr.color = blocked ? blockedColor : freeColor;
+
+            cell.blocked = blocked;
+            return;
+        }
     }
 }

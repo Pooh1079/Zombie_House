@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   turretID: Toxsic
   turretName: Toxsic
-  icon: {fileID: -3970930069123612392, guid: eb12128c78944fb43919425417d0b59b, type: 3}
+  icon: {fileID: 4227523155038534910, guid: 268686e3c4187184a9c91a45993c991a, type: 3}
   turretPrefab: {fileID: 1105395567780210709, guid: 4b05280f7a76525448f29aae00a099c3, type: 3}
   buildPrice: 85
   rarity: 3

@@ -229,7 +229,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 62738770}
-  - component: {fileID: 62738769}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -237,19 +236,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &62738769
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 62738768}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5b0028ccdfcffbc4b90fa5d42932131b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  menuSceneName: MainMenu
 --- !u!4 &62738770
 Transform:
   m_ObjectHideFlags: 0
@@ -473,10 +459,12 @@ MonoBehaviour:
   spacing: 60
   sidePadding: 100
   lineHeight: 20
+  viewportHeight: 800
+  contentExtraHeight: 400
   lineFilledColor: {r: 0.45, g: 0.75, b: 1, a: 1}
   lineBgColor: {r: 0.25, g: 0.25, b: 0.25, a: 1}
   backButtonSprite: {fileID: 2684737984521575454, guid: dd2f7477d1f2fb643bf3cca62196ae70, type: 3}
-  menuSceneName: MainMenu
+  backSceneName: MainMenu
 --- !u!4 &1910380407
 Transform:
   m_ObjectHideFlags: 0

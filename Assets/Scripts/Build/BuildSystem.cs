@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class BuildSystem : MonoBehaviour
 {
@@ -40,17 +40,15 @@ public class BuildSystem : MonoBehaviour
         if (selectedTurret == null)
             return;
 
-        MoneyManager money =
-            FindObjectOfType<MoneyManager>();
+        MoneyManager money = FindFirstObjectByType<MoneyManager>();
 
         if (money != null)
         {
-            bool bought =
-                money.SpendMoney(selectedPrice);
+            bool bought = money.SpendMoney(selectedPrice);
 
             if (!bought)
             {
-                Debug.Log("������������ �����");
+                Debug.Log("Недостаточно денег");
 
                 CancelBuilding();
 
@@ -58,27 +56,20 @@ public class BuildSystem : MonoBehaviour
             }
         }
 
-        Instantiate(
+        // ❗ Никакого Collider2D на турели — зомби должны проходить.
+        // BuildBlocker без коллайдера блокирует ровно одну клетку по центру.
+        GameObject turretInstance = Instantiate(
             selectedTurret,
             position,
             Quaternion.identity
         );
 
-        GameObject block =
-            new GameObject("BuildBlock");
-
-        block.transform.position = position;
-
-        block.AddComponent<BuildBlock>();
-
-        BoxCollider2D col =
-            block.AddComponent<BoxCollider2D>();
-
-        col.isTrigger = true;
-        col.size = Vector2.one * 0.8f;
+        if (turretInstance.GetComponent<BuildBlocker>() == null)
+        {
+            turretInstance.AddComponent<BuildBlocker>();
+        }
 
         building = false;
-
         selectedTurret = null;
 
         if (BuildGrid.Instance != null)

@@ -32,9 +32,6 @@ public class CaseSlot : MonoBehaviour
     private bool initialized = false;
     private GameObject spawnedButton;
 
-    // =========================================================
-    // FREE CASES
-    // =========================================================
     private bool isFreeMode = false;
     private int freeCount = 0;
 
@@ -43,23 +40,15 @@ public class CaseSlot : MonoBehaviour
     private int prevCaseIndex = -1;
     private TurretRarity prevRarity;
 
-    // =========================================================
-    // INIT
-    // =========================================================
     public void Init(CaseSlotManager mgr, int index)
     {
         manager = mgr;
         slotIndex = index;
-
         Debug.Log($"Slot {slotIndex}: Init начат");
-
         Load();
         initialized = true;
     }
 
-    // =========================================================
-    // SAVE / LOAD
-    // =========================================================
     private string Key(string name) => "Slot" + slotIndex + "_" + name;
 
     private void Save()
@@ -122,9 +111,6 @@ public class CaseSlot : MonoBehaviour
         RefreshUI();
     }
 
-    // =========================================================
-    // LOGIC
-    // =========================================================
     private void SpawnCase()
     {
         if (manager == null)
@@ -141,7 +127,6 @@ public class CaseSlot : MonoBehaviour
         rarity = manager.RollRarity();
         caseIndex = manager.GetRandomCaseIndexByRarity(rarity);
 
-        // ФИКС: если rarity был Legendary, но кейс заменён на Epic — синхронизируем
         if (rarity == TurretRarity.Legendary && caseIndex == manager.epicCaseIndex)
             rarity = TurretRarity.Epic;
 
@@ -150,9 +135,6 @@ public class CaseSlot : MonoBehaviour
         RefreshUI();
     }
 
-    // =========================================================
-    // FREE MODE
-    // =========================================================
     public void StartFreeCases(int newCaseIndex, int amount, CaseData data)
     {
         if (amount <= 0) return;
@@ -197,17 +179,11 @@ public class CaseSlot : MonoBehaviour
         return TurretRarity.Common;
     }
 
-    // =========================================================
-    // ПРОВЕРКА ДЛЯ CaseShopManager
-    // =========================================================
     public bool IsFreeModeForCase(int targetCaseIndex)
     {
         return isFreeMode && caseIndex == targetCaseIndex && freeCount > 0;
     }
 
-    // =========================================================
-    // SPAWN / DESTROY BUTTON
-    // =========================================================
     private void SpawnButton()
     {
         DestroyButton();
@@ -244,16 +220,47 @@ public class CaseSlot : MonoBehaviour
         if (btn == null)
         {
             btn = spawnedButton.AddComponent<CaseSlotButton>();
-
-            Image[] images = spawnedButton.GetComponentsInChildren<Image>(true);
-            if (images.Length > 0 && btn.caseIcon == null)
-                btn.caseIcon = images[images.Length - 1];
-
-            TextMeshProUGUI[] texts = spawnedButton.GetComponentsInChildren<TextMeshProUGUI>(true);
-            if (texts.Length > 0 && btn.caseNameText == null)
-                btn.caseNameText = texts[0];
         }
 
+        // =====================================================
+        // АВТОНАЗНАЧЕНИЕ ПОЛЕЙ
+        // =====================================================
+
+        // Все Image и TMP на кнопке
+        Image[] images = spawnedButton.GetComponentsInChildren<Image>(true);
+        TextMeshProUGUI[] texts = spawnedButton.GetComponentsInChildren<TextMeshProUGUI>(true);
+
+        // --- Фон (первый Image, если не назначен) ---
+        if (btn.buttonBackground == null && images.Length > 0)
+            btn.buttonBackground = images[0];
+
+        // --- Иконка (последний Image, если не назначен) ---
+        if (btn.caseIcon == null && images.Length > 1)
+            btn.caseIcon = images[images.Length - 1];
+
+        // --- Имя кейса (первый TMP, если не назначен) ---
+        if (btn.caseNameText == null && texts.Length > 0)
+            btn.caseNameText = texts[0];
+
+        // --- Цена (TMP по имени, или второй TMP) ---
+        if (btn.priceText == null)
+        {
+            foreach (TextMeshProUGUI t in texts)
+            {
+                if (t == null) continue;
+                string n = t.gameObject.name.ToLower();
+                if (n.Contains("price") || n.Contains("cost") || n.Contains("цен"))
+                {
+                    btn.priceText = t;
+                    break;
+                }
+            }
+
+            if (btn.priceText == null && texts.Length >= 2)
+                btn.priceText = texts[1];
+        }
+
+        // --- Кнопка Unity ---
         Button unityButton = spawnedButton.GetComponent<Button>();
         if (unityButton == null)
             unityButton = spawnedButton.GetComponentInChildren<Button>(true);
@@ -278,12 +285,9 @@ public class CaseSlot : MonoBehaviour
         }
     }
 
-    // =========================================================
-    // UI
-    // =========================================================
     private void RefreshUI()
     {
-        if (emptyVisual != null) emptyVisual.SetActive(true);
+        if (emptyVisual != null) emptyVisual.SetActive(false);
 
         if (backgroundImage != null)
             backgroundImage.color = GetRarityColor(rarity);
@@ -294,8 +298,10 @@ public class CaseSlot : MonoBehaviour
         {
             if (isFreeMode)
                 priceText.text = "FREE x" + freeCount;
+            else if (data != null)
+                priceText.text = data.price.ToString() + "$";
             else
-                priceText.text = (data != null) ? data.price.ToString() : "0";
+                priceText.text = "?";
         }
 
         if (caseNameText != null)
@@ -319,9 +325,6 @@ public class CaseSlot : MonoBehaviour
         }
     }
 
-    // =========================================================
-    // UPDATE
-    // =========================================================
     private void Update()
     {
         if (!initialized) return;
@@ -331,7 +334,6 @@ public class CaseSlot : MonoBehaviour
         {
             if (timerText != null)
                 timerText.text = "FREE x" + freeCount;
-
             return;
         }
 
@@ -353,9 +355,6 @@ public class CaseSlot : MonoBehaviour
         }
     }
 
-    // =========================================================
-    // OPEN CALLBACK
-    // =========================================================
     public void OnCaseOpened(int openedCaseIndex)
     {
         if (!isFreeMode) return;

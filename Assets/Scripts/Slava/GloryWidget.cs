@@ -21,6 +21,7 @@ public class GloryWidget : MonoBehaviour
     public Color bgColor = new Color(0.35f, 0.35f, 0.35f, 1f);
 
     private bool subscribed = false;
+    private GloryManager _subscribedManager;
 
     private void Start()
     {
@@ -44,7 +45,8 @@ public class GloryWidget : MonoBehaviour
 
         if (!subscribed)
         {
-            GloryManager.Instance.OnGloryChanged += Refresh;
+            _subscribedManager = GloryManager.Instance;
+            _subscribedManager.OnGloryChanged += Refresh;
             subscribed = true;
         }
 
@@ -54,7 +56,7 @@ public class GloryWidget : MonoBehaviour
             openButton.onClick.AddListener(OpenLevels);
         }
 
-        // ⚠️ ПРИНУДИТЕЛЬНАЯ НАСТРОЙКА ПОЛОСКИ
+        // ⚠ ПРИНУДИТЕЛЬНАЯ НАСТРОЙКА ПОЛОСКИ
         if (progressFill != null)
         {
             progressFill.type = Image.Type.Filled;
@@ -93,10 +95,14 @@ public class GloryWidget : MonoBehaviour
 
     private void OnDisable()
     {
-        if (subscribed && GloryManager.Instance != null)
+        // ❗ Не трогаем GloryManager.Instance в OnDisable —
+        // при выгрузке сцены он уже может быть уничтожен.
+        // Используем сохранённую ссылку _subscribedManager.
+        if (subscribed && _subscribedManager != null)
         {
-            GloryManager.Instance.OnGloryChanged -= Refresh;
+            _subscribedManager.OnGloryChanged -= Refresh;
             subscribed = false;
+            _subscribedManager = null;
         }
     }
 

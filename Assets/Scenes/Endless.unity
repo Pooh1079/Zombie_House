@@ -9083,8 +9083,8 @@ MonoBehaviour:
   hardCountMin: 26
   hardCountMax: 30
   ultraMinDistanceFromHouse: 0
-  ultraCountMin: 30
-  ultraCountMax: 50
+  ultraCountMin: 25
+  ultraCountMax: 45
   obstacles:
   - prefab: {fileID: 8493588038707482926, guid: 2e70db6b9487ade4693c956951f19c00, type: 3}
     spawnChance: 100
@@ -9100,7 +9100,7 @@ MonoBehaviour:
   house: {fileID: 1887456798}
   houseSizeCells: {x: 3, y: 3}
   obstaclesParent: {fileID: 0}
-  maxDistanceFromHouse: 10
+  maxDistanceFromHouse: 15
   logSpawn: 1
 --- !u!4 &1777488362
 Transform:

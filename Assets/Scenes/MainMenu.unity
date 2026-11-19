@@ -282,6 +282,8 @@ MonoBehaviour:
       cardSprite: {fileID: 0}
       customText: 
     currentProgress: 0
+    manualZombiePrefab: {fileID: 0}
+  manualZombiePrefabs: []
 --- !u!4 &161368326
 Transform:
   m_ObjectHideFlags: 0
@@ -1091,7 +1093,7 @@ GameObject:
   - component: {fileID: 482833687}
   - component: {fileID: 482833686}
   m_Layer: 5
-  m_Name: Button (Legacy)
+  m_Name: ShopButton (Legacy)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1629,7 +1631,7 @@ GameObject:
   - component: {fileID: 618459818}
   - component: {fileID: 618459821}
   m_Layer: 5
-  m_Name: Button (Legacy)
+  m_Name: PlayButton (Legacy)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1939,6 +1941,51 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!1 &683464494
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 683464496}
+  - component: {fileID: 683464495}
+  m_Layer: 0
+  m_Name: GloryMenuCleaner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &683464495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683464494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d637cc1ef5a89db4ab9b7816434f99e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetSceneName: MainMenu
+--- !u!4 &683464496
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683464494}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 622.08, y: 448.53043, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &699986048
 GameObject:
   m_ObjectHideFlags: 0
@@ -2052,8 +2099,8 @@ MonoBehaviour:
   - type: 3
     coinsAmount: 125
     turret: {fileID: 0}
-    caseData: {fileID: 11400000, guid: 92470b71c6e8c1942afb418e8b3221fe, type: 2}
-    caseAmount: 1
+    caseData: {fileID: 11400000, guid: cfd18b2eae272094fa78de62dba48d11, type: 2}
+    caseAmount: 1000
     unlockFreeLegendary: 0
   - type: 3
     coinsAmount: 0
@@ -2679,7 +2726,7 @@ GameObject:
   - component: {fileID: 780029044}
   - component: {fileID: 780029048}
   m_Layer: 5
-  m_Name: Button (Legacy)
+  m_Name: TurretButton (Legacy)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5349,3 +5396,4 @@ SceneRoots:
   - {fileID: 1394763611}
   - {fileID: 527785913}
   - {fileID: 161368326}
+  - {fileID: 683464496}

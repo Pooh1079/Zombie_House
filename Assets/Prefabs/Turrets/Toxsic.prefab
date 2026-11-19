@@ -29,8 +29,8 @@ Transform:
   m_GameObject: {fileID: 1105395567780210709}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.4994, y: -1.4921, z: 0}
-  m_LocalScale: {x: 0.2229761, y: -0.22574903, z: 1}
+  m_LocalPosition: {x: 2.5086, y: -1.4139, z: 0}
+  m_LocalScale: {x: 0.22721267, y: -0.25880286, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3885514740694895116}
@@ -80,12 +80,12 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: -2991544021759541093, guid: 62208dafbc107fe4998bb4105d8191ef, type: 3}
+  m_Sprite: {fileID: 4227523155038534910, guid: 268686e3c4187184a9c91a45993c991a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 4.34, y: 3.06}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -112,8 +112,8 @@ MonoBehaviour:
     stunDuration: 5
     upgradePrice: 50
     sellPrice: 30
-    sprite: {fileID: -2991544021759541093, guid: 62208dafbc107fe4998bb4105d8191ef, type: 3}
-    scale: {x: 0.2, y: 0.2, z: 0.2}
+    sprite: {fileID: 4227523155038534910, guid: 268686e3c4187184a9c91a45993c991a, type: 3}
+    scale: {x: 0.3, y: 0.3, z: 0.3}
     useSeparateVisual: 0
     baseSprite: {fileID: 0}
     baseScale: {x: 1, y: 1, z: 1}
@@ -153,8 +153,8 @@ MonoBehaviour:
     stunDuration: 5
     upgradePrice: 65
     sellPrice: 40
-    sprite: {fileID: -3970930069123612392, guid: eb12128c78944fb43919425417d0b59b, type: 3}
-    scale: {x: 0.6, y: 0.6, z: 0.6}
+    sprite: {fileID: 339767398165370157, guid: 75f2f767ff9c1a14faeaee46325d22c7, type: 3}
+    scale: {x: 0.3, y: 0.3, z: 0.3}
     useSeparateVisual: 0
     baseSprite: {fileID: 0}
     baseScale: {x: 1, y: 1, z: 1}
@@ -194,8 +194,8 @@ MonoBehaviour:
     stunDuration: 3
     upgradePrice: 60
     sellPrice: 50
-    sprite: {fileID: 5895875963367609903, guid: a11def2b0d5edcd4bad8f3933a89b944, type: 3}
-    scale: {x: 0.6, y: 0.6, z: 0.6}
+    sprite: {fileID: -3816369505244283574, guid: 82063e72680c6e6409cb371bac696be3, type: 3}
+    scale: {x: 0.3, y: 0.3, z: 0.3}
     useSeparateVisual: 0
     baseSprite: {fileID: 0}
     baseScale: {x: 1, y: 1, z: 1}
@@ -235,8 +235,8 @@ MonoBehaviour:
     stunDuration: 3
     upgradePrice: 55
     sellPrice: 45
-    sprite: {fileID: 5296188556229874701, guid: 9a65f3cadaaa2dc43898a7698091676a, type: 3}
-    scale: {x: 0.6, y: 0.6, z: 0.6}
+    sprite: {fileID: 6387984586054904734, guid: 2aa49506acc96ab49ab0f8c980ec64df, type: 3}
+    scale: {x: 0.3, y: 0.3, z: 0.3}
     useSeparateVisual: 0
     baseSprite: {fileID: 0}
     baseScale: {x: 1, y: 1, z: 1}
@@ -275,8 +275,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   targetSearchInterval: 0.1
-  turretVisual: {fileID: 0}
-  visualAimOffset: {x: 0, y: 0, z: 0}
+  turretVisual: {fileID: 1798989905302985641}
+  visualAimOffset: {x: 0.3, y: 0.3, z: 0.3}
   baseVisual: {fileID: 0}
   bodyVisual: {fileID: 0}
   hammerVisual: {fileID: 0}
@@ -344,8 +344,8 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 4.43, y: 4.34}
-    newSize: {x: 1, y: 1}
+    oldSize: {x: 4.34, y: 3.06}
+    newSize: {x: 4.34, y: 3.06}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0

@@ -1,13 +1,14 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
 public class CaseSlotButton : MonoBehaviour
 {
     [Header("UI")]
-    public Image buttonBackground;
-    public Image caseIcon;
+    public Image buttonBackground;   // фон кнопки (меняет цвет по редкости)
+    public Image caseIcon;           // иконка кейса (отдельный Image!)
     public TextMeshProUGUI caseNameText;
+    public TextMeshProUGUI priceText; // ✅ ЦЕНА
 
     [Header("Rarity Colors")]
     public Color commonColor = new Color(0.5f, 0.5f, 0.5f, 1f);
@@ -21,14 +22,50 @@ public class CaseSlotButton : MonoBehaviour
     {
         caseIndex = index;
 
+        // =====================================================
+        // ФОН (цвет по редкости)
+        // =====================================================
         if (buttonBackground != null)
             buttonBackground.color = GetRarityColor(rarity);
 
-        if (caseIcon != null && data != null)
-            caseIcon.sprite = data.caseIcon;
+        // =====================================================
+        // ИКОНКА КЕЙСА
+        // =====================================================
+        if (caseIcon != null)
+        {
+            if (data != null && data.caseIcon != null)
+            {
+                caseIcon.sprite = data.caseIcon;
+                caseIcon.enabled = true;
+                caseIcon.preserveAspect = true;
+            }
+            else
+            {
+                caseIcon.sprite = null;
+                caseIcon.enabled = false;
+                Debug.LogWarning($"[CaseSlotButton] У CaseData '{data?.caseName}' нет caseIcon!");
+            }
+        }
 
-        if (caseNameText != null && data != null)
-            caseNameText.text = data.caseName;
+        // =====================================================
+        // НАЗВАНИЕ
+        // =====================================================
+        if (caseNameText != null)
+        {
+            caseNameText.text = (data != null && !string.IsNullOrEmpty(data.caseName))
+                ? data.caseName
+                : "Кейс";
+        }
+
+        // =====================================================
+        // ЦЕНА
+        // =====================================================
+        if (priceText != null)
+        {
+            priceText.text = (data != null)
+                ? data.price.ToString() + "$"
+                : "?";
+        }
     }
 
     public void OnClick()

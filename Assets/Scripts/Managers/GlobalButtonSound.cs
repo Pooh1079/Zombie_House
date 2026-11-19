@@ -21,6 +21,10 @@ public class GlobalButtonSound : MonoBehaviour
 
         Instance = this;
 
+        // DontDestroyOnLoad работает только для root-объектов.
+        if (transform.parent != null)
+            transform.SetParent(null);
+
         DontDestroyOnLoad(gameObject);
     }
 
@@ -31,14 +35,12 @@ public class GlobalButtonSound : MonoBehaviour
 
     private void OnEnable()
     {
-        UnityEngine.SceneManagement.SceneManager.sceneLoaded +=
-            OnSceneLoaded;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private void OnDisable()
     {
-        UnityEngine.SceneManagement.SceneManager.sceneLoaded -=
-            OnSceneLoaded;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
     private void OnSceneLoaded(
@@ -51,43 +53,32 @@ public class GlobalButtonSound : MonoBehaviour
 
     public void AttachToAllButtons()
     {
-        if (!playOnEveryButton)
-            return;
+        if (!playOnEveryButton) return;
 
-        Button[] buttons =
-            FindObjectsByType<Button>(
-                FindObjectsInactive.Include,
-                FindObjectsSortMode.None
-            );
+        Button[] buttons = FindObjectsByType<Button>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None
+        );
 
         foreach (Button button in buttons)
         {
-            if (button == null)
-                continue;
-
-            AddSoundToButton(button);
+            if (button == null) continue;
+            AttachGlobalClickSound(button);
         }
 
-        Debug.Log(
-            "GLOBAL BUTTON SOUND: найдено кнопок = " +
-            buttons.Length
-        );
+        Debug.Log("GLOBAL BUTTON SOUND: найдено кнопок = " + buttons.Length);
     }
 
-    private void AddSoundToButton(Button button)
+    private void AttachGlobalClickSound(Button button)
     {
-        if (button == null)
-            return;
+        if (button == null) return;
 
-        ButtonSoundExisting existing =
-            button.GetComponent<ButtonSoundExisting>();
+        GlobalButtonClickSound globalSound =
+            button.GetComponent<GlobalButtonClickSound>();
 
-        if (existing != null)
-            return;
+        if (globalSound == null)
+            globalSound = button.gameObject.AddComponent<GlobalButtonClickSound>();
 
-        ButtonSoundExisting sound =
-            button.gameObject.AddComponent<ButtonSoundExisting>();
-
-        sound.clickSound = clickSound;
+        globalSound.clickSound = clickSound;
     }
 }
