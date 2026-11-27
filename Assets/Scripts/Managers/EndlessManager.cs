@@ -28,7 +28,6 @@ public class EndlessManager : MonoBehaviour
     public List<ZombieSpawner> spawners = new List<ZombieSpawner>();
 
     [Header("Late Game Spawners (с 30 волны)")]
-    [Tooltip("Эти спавнеры включатся автоматически на 30 волне")]
     public List<ZombieSpawner> lateGameSpawners = new List<ZombieSpawner>();
 
     [Header("Zombie Types")]
@@ -36,7 +35,6 @@ public class EndlessManager : MonoBehaviour
 
     [Header("Wave Settings")]
     public int currentWave = 1;
-
     [Min(1)] public int startingZombies = 5;
     [Min(0)] public int zombiesAddedPerWave = 2;
     [Min(0f)] public float delayBetweenSpawns = 0.8f;
@@ -49,7 +47,7 @@ public class EndlessManager : MonoBehaviour
     [Header("XP per wave")]
     [Min(1)] public int xpPerWave = 1;
 
-    [Header("Auto Skip")]
+    [Header("Auto Skip (старый — сам жмёт 'Начать')")]
     public bool autoSkip = false;
     [Min(0f)] public float autoSkipDelay = 1f;
 
@@ -57,6 +55,20 @@ public class EndlessManager : MonoBehaviour
     public Image autoSkipImage;
     public Color autoSkipOnColor = Color.green;
     public Color autoSkipOffColor = Color.red;
+
+    // =========================================================
+    // НОВОЕ: ПАНЕЛЬ ПРОПУСКА ВОЛНЫ
+    // =========================================================
+
+    [Header("Skip Wave Panel")]
+    public GameObject skipPanel;
+    public TextMeshProUGUI skipText;
+    public Button skipYesButton;
+    public Button skipNoButton;
+
+    [Header("Skip Settings")]
+    [Tooltip("Доля убитых зомби, после которой появляется панель. 0.7 = 70%.")]
+    [Range(0.1f, 1f)] public float skipThreshold = 0.7f;
 
     [Header("Endless Coins")]
     [Min(0)] public int coinsPerWave = 100;
@@ -81,6 +93,12 @@ public class EndlessManager : MonoBehaviour
     private Coroutine autoSkipCoroutine;
     private HashSet<GameObject> currentWaveZombies = new HashSet<GameObject>();
 
+    // ✅ Новые счётчики для авто-скипа
+    private int plannedThisWave = 0;
+    private int killedThisWave = 0;
+    private bool skipPanelShownThisWave = false;
+    private bool skipConfirmedThisWave = false;
+
     // =========================================================
     // AWAKE
     // =========================================================
@@ -92,6 +110,18 @@ public class EndlessManager : MonoBehaviour
             return;
         }
         Instance = this;
+
+        if (skipYesButton != null)
+        {
+            skipYesButton.onClick.RemoveAllListeners();
+            skipYesButton.onClick.AddListener(OnSkipYes);
+        }
+
+        if (skipNoButton != null)
+        {
+            skipNoButton.onClick.RemoveAllListeners();
+            skipNoButton.onClick.AddListener(OnSkipNo);
+        }
     }
 
     // =========================================================
@@ -107,11 +137,15 @@ public class EndlessManager : MonoBehaviour
         lateGameSpawnersActivated = false;
 
         currentWaveZombies.Clear();
+        plannedThisWave = 0;
+        killedThisWave = 0;
+        skipPanelShownThisWave = false;
+        skipConfirmedThisWave = false;
 
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         if (rewardText != null) rewardText.text = "";
+        HideSkipPanel();
 
-        // Выключаем поздние спавнеры на старте
         foreach (ZombieSpawner spawner in lateGameSpawners)
         {
             if (spawner == null) continue;
@@ -133,6 +167,7 @@ public class EndlessManager : MonoBehaviour
         if (!waveStarted) return;
 
         RemoveDestroyedZombies();
+        CheckSkipThreshold();
         CheckWaveFinished();
     }
 
@@ -157,7 +192,6 @@ public class EndlessManager : MonoBehaviour
         }
 
         GameObject testZombie = GetRandomZombiePrefab();
-
         if (testZombie == null)
         {
             Debug.LogError("ENDLESS: на волне " + currentWave + " нет доступных зомби!");
@@ -165,11 +199,15 @@ public class EndlessManager : MonoBehaviour
         }
 
         currentWaveZombies.Clear();
+        killedThisWave = 0;
+        skipPanelShownThisWave = false;
+        skipConfirmedThisWave = false;
 
         waveStarted = true;
         spawning = true;
 
         HideStartButton();
+        HideSkipPanel();
         UpdateWaveText();
 
         if (rewardText != null) rewardText.text = "";
@@ -177,6 +215,8 @@ public class EndlessManager : MonoBehaviour
         UpdateSpreadForWave();
 
         int zombieCount = startingZombies + ((currentWave - 1) * zombiesAddedPerWave);
+
+        plannedThisWave = zombieCount;
 
         Debug.Log("=================================");
         Debug.Log("ENDLESS: НАЧАЛО ВОЛНЫ " + currentWave);
@@ -243,7 +283,6 @@ public class EndlessManager : MonoBehaviour
         }
 
         GameObject selectedZombiePrefab = GetRandomZombiePrefab();
-
         if (selectedZombiePrefab == null)
         {
             Debug.LogError("ENDLESS: не удалось выбрать зомби!");
@@ -287,7 +326,90 @@ public class EndlessManager : MonoBehaviour
             if (zombie == null) destroyed.Add(zombie);
 
         foreach (GameObject zombie in destroyed)
+        {
             currentWaveZombies.Remove(zombie);
+            killedThisWave++; // ✅ увеличиваем счётчик убийств
+        }
+    }
+
+    // =========================================================
+    // ПРОВЕРКА ПОРОГА 70%
+    // =========================================================
+    private void CheckSkipThreshold()
+    {
+        if (!waveStarted) return;
+        if (skipPanelShownThisWave) return;
+        if (skipConfirmedThisWave) return;
+        if (plannedThisWave <= 0) return;
+
+        int threshold = Mathf.FloorToInt(plannedThisWave * skipThreshold);
+
+        if (killedThisWave < threshold) return;
+
+        if (autoSkip)
+        {
+            Debug.Log("[ENDLESS] autoSkip=true → авто-пропуск волны.");
+            SkipWave();
+            return;
+        }
+
+        skipPanelShownThisWave = true;
+        ShowSkipPanel();
+    }
+
+    private void ShowSkipPanel()
+    {
+        if (skipPanel == null) return;
+
+        if (skipText != null)
+            skipText.text = "Пропустить волну?";
+
+        skipPanel.SetActive(true);
+        Debug.Log("[ENDLESS] Панель пропуска показана.");
+    }
+
+    private void HideSkipPanel()
+    {
+        if (skipPanel == null) return;
+        skipPanel.SetActive(false);
+    }
+
+    public void OnSkipYes()
+    {
+        skipConfirmedThisWave = true;
+        HideSkipPanel();
+        Debug.Log("[ENDLESS] Игрок нажал ДА — пропускаю волну.");
+        SkipWave();
+    }
+
+    public void OnSkipNo()
+    {
+        HideSkipPanel();
+        Debug.Log("[ENDLESS] Игрок нажал НЕТ — продолжаю волну.");
+    }
+
+    // =========================================================
+    // ПРОПУСК ВОЛНЫ (зомби НЕ убиваем!)
+    // =========================================================
+    private void SkipWave()
+    {
+        if (!waveStarted) return;
+
+        // Останавливаем спавн
+        if (spawnCoroutine != null)
+        {
+            StopCoroutine(spawnCoroutine);
+            spawnCoroutine = null;
+        }
+
+        spawning = false;
+        waveStarted = false;
+        skipConfirmedThisWave = true;
+
+        Debug.Log("[ENDLESS] Волна пропущена (зомби остались на поле). Переход к следующей.");
+
+        // Переходим к следующей волне (логика завершения)
+        CompleteWave();
     }
 
     // =========================================================
@@ -302,6 +424,11 @@ public class EndlessManager : MonoBehaviour
 
         if (currentWaveZombies.Count > 0) return;
 
+        CompleteWave();
+    }
+
+    private void CompleteWave()
+    {
         int completedWave = currentWave;
 
         waveStarted = false;
@@ -312,21 +439,16 @@ public class EndlessManager : MonoBehaviour
 
         GiveWaveReward(completedWave);
 
-        // XP за волну
         if (GloryManager.Instance != null)
             GloryManager.Instance.AddXP(xpPerWave);
 
         currentWave++;
 
-        // =====================================================
-        // +4 СПАВНЕРА С 30 ВОЛНЫ
-        // =====================================================
         if (currentWave >= 30)
-        {
             ActivateLateGameSpawners();
-        }
 
         UpdateWaveText();
+        HideSkipPanel();
 
         if (autoSkip)
         {
@@ -367,7 +489,7 @@ public class EndlessManager : MonoBehaviour
     }
 
     // =========================================================
-    // AUTO SKIP
+    // AUTO SKIP (старый — сам жмёт "Начать")
     // =========================================================
     private IEnumerator StartNextWaveAfterDelay()
     {
@@ -421,7 +543,6 @@ public class EndlessManager : MonoBehaviour
         foreach (EndlessZombieData zombieData in available)
         {
             currentWeight += zombieData.weight;
-
             if (roll <= currentWeight)
                 return zombieData.zombiePrefab;
         }
@@ -435,7 +556,6 @@ public class EndlessManager : MonoBehaviour
     private void GiveWaveReward(int completedWave)
     {
         int reward = Mathf.Max(0, coinsPerWave);
-
         if (reward <= 0) return;
 
         if (CoinManager.Instance == null)
@@ -449,7 +569,6 @@ public class EndlessManager : MonoBehaviour
         }
 
         CoinManager.Instance.AddCoins(reward);
-
         Debug.Log("ENDLESS: за волну " + completedWave + " выдано +" + reward + " монет.");
 
         if (rewardText != null)
@@ -501,6 +620,7 @@ public class EndlessManager : MonoBehaviour
 
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
         if (startWaveButton != null) startWaveButton.gameObject.SetActive(false);
+        HideSkipPanel();
 
         if (rewardText != null)
             rewardText.text = "Пройдено волн: " + Mathf.Max(0, currentWave - 1);
@@ -534,6 +654,7 @@ public class EndlessManager : MonoBehaviour
         currentWaveZombies.Clear();
 
         ShowStartButton();
+        HideSkipPanel();
         Time.timeScale = 1f;
 
         Debug.Log("ENDLESS: режим остановлен.");
