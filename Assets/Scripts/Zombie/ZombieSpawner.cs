@@ -1,4 +1,4 @@
-using System.Collections;
+п»їusing System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,17 +8,17 @@ public class ZombieSpawner : MonoBehaviour
 
     public static int finishedSpawners = 0;
 
-    /// <summary>Сколько зомби УЖЕ заспавнено в этой волне (все спавнеры).</summary>
+    /// <summary>РЎРєРѕР»СЊРєРѕ Р·РѕРјР±Рё СѓР¶Рµ Р·Р°СЃРїР°РІРЅРµРЅРѕ РІ СЌС‚РѕР№ РІРѕР»РЅРµ (РІСЃРµ СЃРїР°РІРЅРµСЂС‹).</summary>
     public static int totalSpawnedThisWave = 0;
 
-    /// <summary>Сколько зомби ЗАПЛАНИРОВАНО заспавнить в этой волне (все спавнеры).</summary>
+    /// <summary>РЎРєРѕР»СЊРєРѕ Р·РѕРјР±Рё Р·Р°РїР»Р°РЅРёСЂРѕРІР°РЅРѕ Р·Р°СЃРїР°РІРЅРёС‚СЊ РІ СЌС‚РѕР№ РІРѕР»РЅРµ (РІСЃРµ СЃРїР°РІРЅРµСЂС‹).</summary>
     public static int totalPlannedThisWave = 0;
 
     [Header("Spawn Point")]
     public Transform spawnPoint;
 
     [Header("Spawner Wave Settings")]
-    [Tooltip("С какой волны этот спавнер начинает работать.")]
+    [Tooltip("РЎ РєР°РєРѕР№ РІРѕР»РЅС‹ СЌС‚РѕС‚ СЃРїР°РІРЅРµСЂ РЅР°С‡РёРЅР°РµС‚ СЂР°Р±РѕС‚Р°С‚СЊ.")]
     [Min(1)]
     public int startWave = 1;
 
@@ -26,11 +26,11 @@ public class ZombieSpawner : MonoBehaviour
     public List<WaveData> waves = new List<WaveData>();
 
     [Header("Spawn Spread")]
-    [Tooltip("0 = точка, 1 = маленький, 2 = средний, 3 = большой")]
+    [Tooltip("0 = С‚РѕС‡РєР°, 1 = РјР°Р»РµРЅСЊРєРёР№, 2 = СЃСЂРµРґРЅРёР№, 3 = Р±РѕР»СЊС€РѕР№")]
     [Range(0, 3)]
     public int spreadLevel = 0;
 
-    [Tooltip("Радиус разброса для уровней 0..3 (в юнитах)")]
+    [Tooltip("Р Р°РґРёСѓСЃ СЂР°Р·Р±СЂРѕСЃР° РґР»СЏ СѓСЂРѕРІРЅРµР№ 0..3 (РІ СЋРЅРёС‚Р°С…)")]
     public float[] spreadRadius = new float[] { 0f, 1f, 2.5f, 4f };
 
     private bool finishedThisWave = false;
@@ -63,14 +63,14 @@ public class ZombieSpawner : MonoBehaviour
 
         if (currentWave < startWave)
         {
-            Debug.Log($"SPAWNER [{gameObject.name}]: волна {currentWave} пропущена. Начинаю с волны {startWave}");
+            Debug.Log($"SPAWNER [{gameObject.name}]: РІРѕР»РЅР° {currentWave} РїСЂРѕРїСѓС‰РµРЅР°. РќР°С‡РёРЅР°СЋ СЃ РІРѕР»РЅС‹ {startWave}");
             FinishSpawner();
             return;
         }
 
         if (waveIndex < 0 || waveIndex >= waves.Count)
         {
-            Debug.Log($"SPAWNER [{gameObject.name}]: для волны {currentWave} ничего нет.");
+            Debug.Log($"SPAWNER [{gameObject.name}]: РґР»СЏ РІРѕР»РЅС‹ {currentWave} РЅРёС‡РµРіРѕ РЅРµС‚.");
             FinishSpawner();
             return;
         }
@@ -79,12 +79,12 @@ public class ZombieSpawner : MonoBehaviour
 
         if (wave == null || wave.zombies == null || wave.zombies.Count == 0)
         {
-            Debug.Log($"SPAWNER [{gameObject.name}]: волна {currentWave} пустая.");
+            Debug.Log($"SPAWNER [{gameObject.name}]: РІРѕР»РЅР° {currentWave} РїСѓСЃС‚Р°СЏ.");
             FinishSpawner();
             return;
         }
 
-        Debug.Log($"SPAWNER [{gameObject.name}]: начинаю волну {currentWave}, spread = {spreadLevel}");
+        Debug.Log($"SPAWNER [{gameObject.name}]: РЅР°С‡РёРЅР°СЋ РІРѕР»РЅСѓ {currentWave}, spread = {spreadLevel}");
 
         StartCoroutine(SpawnRoutine(wave));
     }
@@ -100,7 +100,7 @@ public class ZombieSpawner : MonoBehaviour
 
             if (zombie.zombiePrefab == null)
             {
-                Debug.LogWarning($"SPAWNER [{gameObject.name}]: Zombie Prefab не назначен.");
+                Debug.LogWarning($"SPAWNER [{gameObject.name}]: Zombie Prefab РЅРµ РЅР°Р·РЅР°С‡РµРЅ.");
                 continue;
             }
 
@@ -125,7 +125,7 @@ public class ZombieSpawner : MonoBehaviour
     {
         if (spawnPoint == null)
         {
-            Debug.LogError($"SPAWNER [{gameObject.name}]: Spawn Point не назначен!");
+            Debug.LogError($"SPAWNER [{gameObject.name}]: Spawn Point РЅРµ РЅР°Р·РЅР°С‡РµРЅ!");
             return;
         }
 
@@ -145,7 +145,7 @@ public class ZombieSpawner : MonoBehaviour
 
         if (zombie == null)
         {
-            Debug.LogError($"SPAWNER [{gameObject.name}]: не удалось создать зомби.");
+            Debug.LogError($"SPAWNER [{gameObject.name}]: РЅРµ СѓРґР°Р»РѕСЃСЊ СЃРѕР·РґР°С‚СЊ Р·РѕРјР±Рё.");
             return;
         }
 
@@ -154,9 +154,9 @@ public class ZombieSpawner : MonoBehaviour
         if (GameManager.Instance != null)
             GameManager.Instance.ZombieSpawned();
         else
-            Debug.LogError("SPAWNER: GameManager.Instance не найден!");
+            Debug.LogError("SPAWNER: GameManager.Instance РЅРµ РЅР°Р№РґРµРЅ!");
 
-        Debug.Log($"SPAWNER [{gameObject.name}]: заспавнил {zombie.name} в {spawnPos}, spread = {spreadLevel}");
+        Debug.Log($"SPAWNER [{gameObject.name}]: Р·Р°СЃРїР°РІРЅРёР» {zombie.name} РІ {spawnPos}, spread = {spreadLevel}");
     }
 
     // =========================================================
@@ -169,7 +169,7 @@ public class ZombieSpawner : MonoBehaviour
         finishedThisWave = true;
         finishedSpawners++;
 
-        Debug.Log($"SPAWNER [{gameObject.name}]: закончил волну. Finished = {finishedSpawners}/{AllSpawners.Count}");
+        Debug.Log($"SPAWNER [{gameObject.name}]: Р·Р°РєРѕРЅС‡РёР» РІРѕР»РЅСѓ. Finished = {finishedSpawners}/{AllSpawners.Count}");
 
         if (finishedSpawners >= AllSpawners.Count)
         {
@@ -191,8 +191,8 @@ public class ZombieSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// Считает, сколько зомби ЗАПЛАНИРОВАНО заспавнить в волне (waveIndex = 0-based)
-    /// со ВСЕХ спавнеров, которые участвуют в этой волне.
+    /// РЎС‡РёС‚Р°РµС‚, СЃРєРѕР»СЊРєРѕ Р·РѕРјР±Рё Р·Р°РїР»Р°РЅРёСЂРѕРІР°РЅРѕ Р·Р°СЃРїР°РІРЅРёС‚СЊ РІ РІРѕР»РЅРµ (waveIndex = 0-based)
+    /// СЃРѕ РІСЃРµС… СЃРїР°РІРЅРµСЂРѕРІ, РєРѕС‚РѕСЂС‹Рµ СѓС‡Р°СЃС‚РІСѓСЋС‚ РІ СЌС‚РѕР№ РІРѕР»РЅРµ.
     /// </summary>
     public static int CalculatePlannedForWave(int waveIndex)
     {

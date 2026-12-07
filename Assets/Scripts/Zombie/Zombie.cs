@@ -1,6 +1,16 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+
+public enum ZombieRarity
+{
+    Easy,
+    Rare,
+    Medium,
+    Hard,
+    Insane
+}
 
 public class Zombie : MonoBehaviour
 {
@@ -19,12 +29,26 @@ public class Zombie : MonoBehaviour
     private Image healthBarFill;
     private TextMeshProUGUI healthText;
 
+    [Header("Rarity")]
+    public ZombieRarity rarity = ZombieRarity.Easy;
+
     [Header("Movement")]
     public float speed = 2f;
 
+    [Header("Path (опционально)")]
+    public List<Vector3> waypoints = new List<Vector3>();
+    public int currentWaypointIndex = 0;
+    public float waypointReachDistance = 0.3f;
+    public bool usePath = false;
+
+    [Header("Path Bonus")]
+    [Tooltip("Если зомби на дорожке — +1.5 к attackDistance")]
+    public bool pathAttackBonus = true;
+    public float pathAttackBonusRange = 1.5f;
+
     [Header("Attack")]
     public float damage = 5f;
-    public float attackDistance = 0.8f;
+    public float attackDistance = 1.2f;
     public float attackCooldown = 1f;
 
     [Header("Body Parts")]
@@ -55,12 +79,22 @@ public class Zombie : MonoBehaviour
     private float cooldown = 0f;
     private float targetSearchTimer = 0f;
 
+    private float currentAttackDistance;
+
     private void Start()
     {
         currentHealth = maxHealth;
         house = FindObjectOfType<BaseHealth>();
         startScale = transform.localScale;
         FindWall();
+
+        if (PathManager.Instance != null && PathManager.Instance.HasPath)
+        {
+            waypoints = new List<Vector3>(PathManager.Instance.Waypoints);
+            usePath = waypoints.Count > 0;
+            currentWaypointIndex = 0;
+            Debug.Log($"[ZOMBIE] {name}: путь {waypoints.Count} waypoints");
+        }
 
         if (showHealthBar)
         {
@@ -72,6 +106,11 @@ public class Zombie : MonoBehaviour
     private void Update()
     {
         if (dead) return;
+
+        // Эффективная дистанция атаки
+        currentAttackDistance = attackDistance;
+        if (pathAttackBonus && usePath)
+            currentAttackDistance = attackDistance + pathAttackBonusRange;
 
         targetSearchTimer += Time.deltaTime;
 
@@ -87,13 +126,46 @@ public class Zombie : MonoBehaviour
             return;
         }
 
+        // БЬЁТ ДОМ, ЕСЛИ ДОШЁЛ
+        if (house != null)
+        {
+            float distToHouse = Vector2.Distance(transform.position, house.transform.position);
+            if (distToHouse <= currentAttackDistance)
+            {
+                usePath = false;
+                AttackHouse();
+                return;
+            }
+        }
+
+        // ДОРОЖКА
+        if (usePath && waypoints != null && currentWaypointIndex < waypoints.Count)
+        {
+            Vector3 target = waypoints[currentWaypointIndex];
+            float dist = Vector2.Distance(transform.position, target);
+
+            if (dist <= waypointReachDistance)
+            {
+                currentWaypointIndex++;
+                if (currentWaypointIndex >= waypoints.Count)
+                {
+                    usePath = false;
+                    Debug.Log($"[ZOMBIE] {name}: КОНЕЦ ПУТИ");
+                }
+                return;
+            }
+
+            MoveTo(target);
+            return;
+        }
+
         if (house == null) return;
 
         currentWall = null;
 
         float distance = Vector2.Distance(transform.position, house.transform.position);
 
-        if (distance > attackDistance)
+        if (distance > currentAttackDistance)
             MoveTo(house.transform.position);
         else
             AttackHouse();
@@ -102,16 +174,11 @@ public class Zombie : MonoBehaviour
     private void LateUpdate()
     {
         if (healthCanvas == null) return;
-
         healthCanvas.transform.rotation = Quaternion.identity;
-
         float parentSign = transform.lossyScale.x < 0f ? -1f : 1f;
         healthCanvas.transform.localScale = new Vector3(0.01f * parentSign, 0.01f, 0.01f);
     }
 
-    // =========================================================
-    // HEALTH BAR
-    // =========================================================
     private void CreateHealthBar()
     {
         GameObject canvasObject = new GameObject("Zombie Health Bar");
@@ -131,10 +198,8 @@ public class Zombie : MonoBehaviour
 
         GameObject backgroundObject = new GameObject("Red Background");
         backgroundObject.transform.SetParent(canvasObject.transform, false);
-
         healthBarBackground = backgroundObject.AddComponent<Image>();
         healthBarBackground.color = new Color(0.8f, 0.05f, 0.05f, 1f);
-
         RectTransform backgroundRect = backgroundObject.GetComponent<RectTransform>();
         backgroundRect.anchorMin = new Vector2(0f, 0f);
         backgroundRect.anchorMax = new Vector2(1f, 1f);
@@ -143,10 +208,8 @@ public class Zombie : MonoBehaviour
 
         GameObject fillObject = new GameObject("Green HP");
         fillObject.transform.SetParent(backgroundObject.transform, false);
-
         healthBarFill = fillObject.AddComponent<Image>();
         healthBarFill.color = new Color(0.1f, 0.9f, 0.15f, 1f);
-
         RectTransform fillRect = fillObject.GetComponent<RectTransform>();
         fillRect.anchorMin = new Vector2(0f, 0f);
         fillRect.anchorMax = new Vector2(0f, 1f);
@@ -156,14 +219,12 @@ public class Zombie : MonoBehaviour
 
         GameObject textObject = new GameObject("HP Text");
         textObject.transform.SetParent(canvasObject.transform, false);
-
         healthText = textObject.AddComponent<TextMeshProUGUI>();
         healthText.alignment = TextAlignmentOptions.Center;
         healthText.fontSize = 14f;
         healthText.fontStyle = FontStyles.Bold;
         healthText.color = Color.white;
         healthText.text = Mathf.CeilToInt(currentHealth) + " / " + Mathf.CeilToInt(maxHealth);
-
         RectTransform textRect = textObject.GetComponent<RectTransform>();
         textRect.anchorMin = new Vector2(0f, 0f);
         textRect.anchorMax = new Vector2(1f, 1f);
@@ -174,92 +235,60 @@ public class Zombie : MonoBehaviour
     private void UpdateHealthBar()
     {
         if (healthBarFill == null) return;
-
         float percent = 0f;
         if (maxHealth > 0f) percent = Mathf.Clamp01(currentHealth / maxHealth);
-
         RectTransform fillRect = healthBarFill.GetComponent<RectTransform>();
         fillRect.sizeDelta = new Vector2(120f * percent, 0f);
-
         if (healthText != null)
             healthText.text = Mathf.CeilToInt(currentHealth) + " / " + Mathf.CeilToInt(maxHealth);
     }
 
-    // =========================================================
-    // WALL
-    // =========================================================
     private void FindWall()
     {
         if (!attackWallsFirst) { currentWall = null; return; }
-
         DefenseWall[] walls = FindObjectsOfType<DefenseWall>();
-
         if (walls == null || walls.Length == 0) { currentWall = null; return; }
 
         float closestDistance = Mathf.Infinity;
         DefenseWall closestWall = null;
-
         foreach (DefenseWall wall in walls)
         {
             if (wall == null) continue;
             if (wall.IsDestroyed) continue;
-
             float distance = Vector2.Distance(transform.position, wall.transform.position);
-
             if (distance < closestDistance)
             {
                 closestDistance = distance;
                 closestWall = wall;
             }
         }
-
         currentWall = closestWall;
     }
 
     private void UpdateWallTarget()
     {
         if (currentWall == null) return;
-
         if (currentWall.IsDestroyed)
         {
             currentWall = null;
             ResetAttackAnimation();
             return;
         }
-
         float distance = Vector2.Distance(transform.position, currentWall.transform.position);
-
-        if (distance > attackDistance)
-            MoveTo(currentWall.transform.position);
-        else
-            AttackWall();
+        if (distance > currentAttackDistance) MoveTo(currentWall.transform.position);
+        else AttackWall();
     }
 
-    // =========================================================
-    // MOVEMENT
-    // =========================================================
     private void MoveTo(Vector3 targetPosition)
     {
         if (dead) return;
-
         ResetAttackAnimation();
-
         Vector3 direction = targetPosition - transform.position;
         Vector2 moveDir = new Vector2(direction.x, direction.y).normalized;
-
-        transform.position = Vector3.MoveTowards(
-            transform.position,
-            transform.position + (Vector3)moveDir,
-            speed * Time.deltaTime
-        );
-
-        if (moveDir.x > 0.01f)
-            transform.localScale = new Vector3(Mathf.Abs(startScale.x), startScale.y, startScale.z);
-        else if (moveDir.x < -0.01f)
-            transform.localScale = new Vector3(-Mathf.Abs(startScale.x), startScale.y, startScale.z);
-
+        transform.position = Vector3.MoveTowards(transform.position, transform.position + (Vector3)moveDir, speed * Time.deltaTime);
+        if (moveDir.x > 0.01f) transform.localScale = new Vector3(Mathf.Abs(startScale.x), startScale.y, startScale.z);
+        else if (moveDir.x < -0.01f) transform.localScale = new Vector3(-Mathf.Abs(startScale.x), startScale.y, startScale.z);
         float step = Mathf.Sin(Time.time * walkSpeed) * legAngle;
-
         if (leftLeg != null) leftLeg.localRotation = Quaternion.Euler(0f, 0f, step);
         if (rightLeg != null) rightLeg.localRotation = Quaternion.Euler(0f, 0f, -step);
     }
@@ -267,27 +296,22 @@ public class Zombie : MonoBehaviour
     private void AttackWall()
     {
         if (dead) return;
-
         StopLegs();
         cooldown += Time.deltaTime;
         AnimateAttack();
-
         if (handsUp && !attacking && cooldown >= attackCooldown)
         {
             if (currentWall != null && !currentWall.IsDestroyed)
                 currentWall.TakeDamage(damage);
-
             attacking = true;
             cooldown = 0f;
         }
-
         if (attacking && cooldown >= attackCooldown)
         {
             attacking = false;
             handsUp = false;
             cooldown = 0f;
         }
-
         if (currentWall == null || currentWall.IsDestroyed)
         {
             currentWall = null;
@@ -298,18 +322,15 @@ public class Zombie : MonoBehaviour
     private void AttackHouse()
     {
         if (dead) return;
-
         StopLegs();
         cooldown += Time.deltaTime;
         AnimateAttack();
-
         if (handsUp && !attacking && cooldown >= attackCooldown)
         {
             if (house != null) house.TakeDamage(damage);
             attacking = true;
             cooldown = 0f;
         }
-
         if (attacking && cooldown >= attackCooldown)
         {
             attacking = false;
@@ -323,40 +344,23 @@ public class Zombie : MonoBehaviour
         if (!handsUp)
         {
             float angle = 0f;
-
             if (leftArm != null)
             {
-                angle = Mathf.MoveTowardsAngle(
-                    leftArm.localEulerAngles.z,
-                    raisedAngle,
-                    raisedSpeed * Time.deltaTime
-                );
-
+                angle = Mathf.MoveTowardsAngle(leftArm.localEulerAngles.z, raisedAngle, raisedSpeed * Time.deltaTime);
                 leftArm.localRotation = Quaternion.Euler(0f, 0f, angle);
             }
-
             if (rightArm != null)
                 rightArm.localRotation = Quaternion.Euler(0f, 0f, angle);
-
             if (Mathf.Abs(Mathf.DeltaAngle(angle, raisedAngle)) < 1f)
                 handsUp = true;
-
             return;
         }
-
         float down = 0f;
-
         if (leftArm != null)
         {
-            down = Mathf.MoveTowardsAngle(
-                leftArm.localEulerAngles.z,
-                0f,
-                hitSpeed * Time.deltaTime
-            );
-
+            down = Mathf.MoveTowardsAngle(leftArm.localEulerAngles.z, 0f, hitSpeed * Time.deltaTime);
             leftArm.localRotation = Quaternion.Euler(0f, 0f, down);
         }
-
         if (rightArm != null)
             rightArm.localRotation = Quaternion.Euler(0f, 0f, down);
     }
@@ -372,7 +376,6 @@ public class Zombie : MonoBehaviour
         attacking = false;
         handsUp = false;
         cooldown = 0f;
-
         if (leftArm != null) leftArm.localRotation = Quaternion.identity;
         if (rightArm != null) rightArm.localRotation = Quaternion.identity;
     }
@@ -381,56 +384,39 @@ public class Zombie : MonoBehaviour
     {
         if (dead) return;
         if (damageAmount <= 0f) return;
-
         currentHealth -= damageAmount;
         currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
-
         UpdateHealthBar();
-
         if (currentHealth <= 0f) Die();
     }
 
-    // =========================================================
-    // DEATH + КВЕСТЫ
-    // =========================================================
     private void Die()
     {
         if (dead) return;
         dead = true;
 
         if (healthCanvas != null) Destroy(healthCanvas.gameObject);
-
         Collider2D col = GetComponent<Collider2D>();
         if (col != null) col.enabled = false;
-
         enabled = false;
 
-        // =====================================================
-        // КВЕСТЫ
-        // =====================================================
         if (QuestManager.Instance != null)
         {
-            // Любой зомби
             QuestManager.Instance.AddProgress(QuestType.KillZombies, 1, gameObject);
-
-            // Конкретный префаб
             QuestManager.Instance.AddProgress(QuestType.KillSpecificZombie, 1, gameObject);
-
-            // Босс (по имени)
             if (gameObject.name.Contains("Boss") || gameObject.name.Contains("boss"))
                 QuestManager.Instance.AddProgress(QuestType.KillBossZombie, 1, gameObject);
-
-            // Большой (по имени)
             if (gameObject.name.Contains("Big") || gameObject.name.Contains("big"))
                 QuestManager.Instance.AddProgress(QuestType.KillBigZombies, 1, gameObject);
-
-            // Броня (по имени)
             if (gameObject.name.Contains("Armor") || gameObject.name.Contains("armor") ||
                 gameObject.name.Contains("Armored") || gameObject.name.Contains("armored"))
                 QuestManager.Instance.AddProgress(QuestType.KillArmoredZombie, 1, gameObject);
         }
 
         if (GameManager.Instance != null) GameManager.Instance.ZombieKilled();
+
+        if (PathManager.Instance != null)
+            PathManager.Instance.OnZombieKilled();
 
         ZombieDeath death = GetComponent<ZombieDeath>();
         if (death != null) death.Die();

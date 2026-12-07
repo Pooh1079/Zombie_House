@@ -32,6 +32,15 @@ public class GlorySceneAutoSetup : MonoBehaviour
     public Sprite backButtonSprite;
     public string backSceneName = "MainMenu";
 
+    [Header("World Banner (разблокировка на 5 уровне)")]
+    public string worldSceneName = "WorldLevel1";
+    public int worldUnlockLevel = 5;
+    public Sprite worldBannerSprite;
+    public Color worldBannerColor = new Color(0.2f, 0.5f, 0.9f, 0.9f);
+    public string worldBannerText = "МИР (WORLD)";
+    public Vector2 worldBannerPosition = new Vector2(40f, -200f);
+    public Vector2 worldBannerSize = new Vector2(400f, 140f);
+
     private RectTransform content;
     private ScrollRect scrollRect;
     private Canvas canvas;
@@ -39,33 +48,25 @@ public class GlorySceneAutoSetup : MonoBehaviour
     private Image lineFill;
     private readonly List<LevelCircle> circles = new List<LevelCircle>();
     private bool subscribed = false;
+    private GameObject worldBannerObject;
+    private TextMeshProUGUI worldLevelText;
+    private int _lastKnownLevel = -1;
 
-    // ❗ Защита: имя сцены, где скрипт имеет право строить UI.
     private const string ALLOWED_SCENE = "GloryMenu";
 
     private void Awake()
     {
-        // Если мы НЕ в GloryMenu — на всякий случай убираем
-        // возможные остатки UI GloryMenu, которые могли остаться
-        // от предыдущей сцены (наложение на MainMenu).
         string currentScene = SceneManager.GetActiveScene().name;
-
         if (currentScene != ALLOWED_SCENE)
-        {
             CleanupGloryMenuUI();
-        }
     }
 
     private void Start()
     {
         string currentScene = SceneManager.GetActiveScene().name;
-
         if (currentScene != ALLOWED_SCENE)
         {
-            Debug.LogWarning(
-                $"[GLORY SETUP] Скрипт в сцене '{currentScene}', а должен быть в '{ALLOWED_SCENE}'. " +
-                "Отключаюсь, чтобы не строить UI поверх."
-            );
+            Debug.LogWarning($"[GLORY SETUP] Скрипт в сцене '{currentScene}', а должен быть в '{ALLOWED_SCENE}'. Отключаюсь.");
             enabled = false;
             return;
         }
@@ -104,33 +105,34 @@ public class GlorySceneAutoSetup : MonoBehaviour
 
         CleanupOldObjects(canvas);
         BuildScene(canvas);
+        BuildWorldBanner(canvas);
         RefreshAll();
     }
 
-    /// <summary>
-    /// Удаляет все возможные остатки UI GloryMenu с любых канвасов в сцене.
-    /// Вызывается, если мы НЕ в GloryMenu.
-    /// </summary>
+    private void Update()
+    {
+        if (GloryManager.Instance == null) return;
+
+        int currentLevel = GloryManager.Instance.GetLevel();
+        if (currentLevel != _lastKnownLevel)
+        {
+            _lastKnownLevel = currentLevel;
+            RefreshAll();
+        }
+    }
+
     private void CleanupGloryMenuUI()
     {
-        string[] names = { "GloryBackground", "GloryScroll", "GloryBackButton" };
-
-        Canvas[] canvases = FindObjectsByType<Canvas>(
-            FindObjectsInactive.Include,
-            FindObjectsSortMode.None);
+        string[] names = { "GloryBackground", "GloryScroll", "GloryBackButton", "GloryWorldBanner" };
+        Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         foreach (Canvas c in canvases)
         {
             if (c == null) continue;
-
             foreach (string n in names)
             {
                 Transform t = c.transform.Find(n);
-                if (t != null)
-                {
-                    Debug.Log($"[GLORY SETUP] Удаляю остаток UI '{n}' из сцены '{SceneManager.GetActiveScene().name}'");
-                    Destroy(t.gameObject);
-                }
+                if (t != null) Destroy(t.gameObject);
             }
         }
     }
@@ -143,7 +145,7 @@ public class GlorySceneAutoSetup : MonoBehaviour
 
     private void CleanupOldObjects(Canvas canvas)
     {
-        string[] names = { "GloryBackground", "GloryScroll", "GloryBackButton" };
+        string[] names = { "GloryBackground", "GloryScroll", "GloryBackButton", "GloryWorldBanner" };
         foreach (var n in names)
         {
             var t = canvas.transform.Find(n);
@@ -162,8 +164,7 @@ public class GlorySceneAutoSetup : MonoBehaviour
 
     private void BuildBackground(Canvas canvas)
     {
-        GameObject bg = new GameObject("GloryBackground",
-            typeof(RectTransform), typeof(Image));
+        GameObject bg = new GameObject("GloryBackground", typeof(RectTransform), typeof(Image));
         bg.transform.SetParent(canvas.transform, false);
         bg.transform.SetAsFirstSibling();
 
@@ -191,8 +192,7 @@ public class GlorySceneAutoSetup : MonoBehaviour
 
     private void BuildScroll(Canvas canvas)
     {
-        GameObject scrollGo = new GameObject("GloryScroll",
-            typeof(RectTransform), typeof(ScrollRect));
+        GameObject scrollGo = new GameObject("GloryScroll", typeof(RectTransform), typeof(ScrollRect));
         scrollGo.transform.SetParent(canvas.transform, false);
 
         RectTransform srt = scrollGo.GetComponent<RectTransform>();
@@ -210,8 +210,7 @@ public class GlorySceneAutoSetup : MonoBehaviour
         scrollRect.decelerationRate = 0.135f;
         scrollRect.scrollSensitivity = 60f;
 
-        GameObject viewportGo = new GameObject("Viewport",
-            typeof(RectTransform), typeof(Image), typeof(RectMask2D));
+        GameObject viewportGo = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
         viewportGo.transform.SetParent(scrollGo.transform, false);
         RectTransform vrt = viewportGo.GetComponent<RectTransform>();
         vrt.anchorMin = Vector2.zero;
@@ -318,8 +317,7 @@ public class GlorySceneAutoSetup : MonoBehaviour
 
     private void BuildBackButton(Canvas canvas)
     {
-        GameObject go = new GameObject("GloryBackButton",
-            typeof(RectTransform), typeof(Image), typeof(Button));
+        GameObject go = new GameObject("GloryBackButton", typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(canvas.transform, false);
         go.transform.SetAsLastSibling();
 
@@ -348,34 +346,90 @@ public class GlorySceneAutoSetup : MonoBehaviour
         btn.onClick.AddListener(GoBack);
     }
 
-    private void GoBack()
+    private void BuildWorldBanner(Canvas canvas)
     {
-        string currentScene = SceneManager.GetActiveScene().name;
+        worldBannerObject = new GameObject("GloryWorldBanner",
+            typeof(RectTransform), typeof(Image), typeof(Button));
+        worldBannerObject.transform.SetParent(canvas.transform, false);
+        worldBannerObject.transform.SetAsLastSibling();
 
-        string target = backSceneName;
+        RectTransform rt = worldBannerObject.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.sizeDelta = worldBannerSize;
+        rt.anchoredPosition = worldBannerPosition;
 
-        if (string.IsNullOrWhiteSpace(target) || target == currentScene)
+        Image img = worldBannerObject.GetComponent<Image>();
+        if (worldBannerSprite != null)
         {
-            Debug.LogWarning(
-                $"[GLORY] backSceneName = '{target}' (текущая сцена '{currentScene}'). " +
-                "Принудительно гружу 'MainMenu'."
-            );
-            target = "MainMenu";
+            img.sprite = worldBannerSprite;
+            img.color = Color.white;
+            img.preserveAspect = false;
+        }
+        else
+        {
+            img.color = worldBannerColor;
         }
 
-        Debug.Log($"[GLORY] Кнопка Назад: '{currentScene}' → '{target}'");
+        GameObject titleGO = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI));
+        titleGO.transform.SetParent(worldBannerObject.transform, false);
 
-        if (!Application.CanStreamedLevelBeLoaded(target))
+        RectTransform titleRT = titleGO.GetComponent<RectTransform>();
+        titleRT.anchorMin = new Vector2(0f, 0.5f);
+        titleRT.anchorMax = new Vector2(1f, 1f);
+        titleRT.offsetMin = Vector2.zero;
+        titleRT.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI titleTmp = titleGO.GetComponent<TextMeshProUGUI>();
+        titleTmp.text = worldBannerText;
+        titleTmp.alignment = TextAlignmentOptions.Center;
+        titleTmp.fontSize = 36;
+        titleTmp.color = Color.white;
+        titleTmp.raycastTarget = false;
+
+        GameObject levelGO = new GameObject("LevelText", typeof(RectTransform), typeof(TextMeshProUGUI));
+        levelGO.transform.SetParent(worldBannerObject.transform, false);
+
+        RectTransform levelRT = levelGO.GetComponent<RectTransform>();
+        levelRT.anchorMin = new Vector2(0f, 0f);
+        levelRT.anchorMax = new Vector2(1f, 0.5f);
+        levelRT.offsetMin = Vector2.zero;
+        levelRT.offsetMax = Vector2.zero;
+
+        worldLevelText = levelGO.GetComponent<TextMeshProUGUI>();
+        worldLevelText.text = "Уровень: 1";
+        worldLevelText.alignment = TextAlignmentOptions.Center;
+        worldLevelText.fontSize = 28;
+        worldLevelText.color = Color.yellow;
+        worldLevelText.raycastTarget = false;
+
+        Button btn = worldBannerObject.GetComponent<Button>();
+        btn.targetGraphic = img;
+        btn.onClick.AddListener(OnWorldBannerClicked);
+
+        worldBannerObject.SetActive(false);
+    }
+
+    private void OnWorldBannerClicked()
+    {
+        if (GloryManager.Instance == null) return;
+        if (GloryManager.Instance.GetLevel() < worldUnlockLevel) return;
+
+        if (WorldManager.Instance != null)
         {
-            Debug.LogError(
-                $"[GLORY] Сцены '{target}' НЕТ в Build Settings! " +
-                "File → Build Settings → перетащи MainMenu в Scenes In Build."
-            );
+            WorldManager.Instance.LoadNextWorldLevel();
+            return;
+        }
+
+        if (!Application.CanStreamedLevelBeLoaded(worldSceneName))
+        {
+            Debug.LogError($"[WORLD] Сцены '{worldSceneName}' НЕТ в Build Settings!");
             return;
         }
 
         Time.timeScale = 1f;
-        SceneManager.LoadScene(target);
+        SceneManager.LoadScene(worldSceneName);
     }
 
     private void RefreshAll()
@@ -384,6 +438,8 @@ public class GlorySceneAutoSetup : MonoBehaviour
 
         int playerLevel = GloryManager.Instance.GetLevel();
         int max = GloryManager.Instance.GetMaxLevel();
+
+        _lastKnownLevel = playerLevel;
 
         for (int i = 0; i < circles.Count; i++)
         {
@@ -402,5 +458,30 @@ public class GlorySceneAutoSetup : MonoBehaviour
             else fill01 = Mathf.Clamp01((float)(playerLevel - 1) / (max - 1));
             lineFill.fillAmount = fill01;
         }
+
+        if (worldBannerObject != null)
+        {
+            bool unlocked = playerLevel >= worldUnlockLevel;
+            worldBannerObject.SetActive(unlocked);
+
+            if (worldLevelText != null && WorldManager.Instance != null)
+                worldLevelText.text = WorldManager.Instance.GetLevelText();
+            else if (worldLevelText != null)
+                worldLevelText.text = "Уровень: 1";
+        }
+    }
+
+    private void GoBack()
+    {
+        string currentScene = SceneManager.GetActiveScene().name;
+        string target = backSceneName;
+
+        if (string.IsNullOrWhiteSpace(target) || target == currentScene)
+            target = "MainMenu";
+
+        if (!Application.CanStreamedLevelBeLoaded(target)) return;
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(target);
     }
 }

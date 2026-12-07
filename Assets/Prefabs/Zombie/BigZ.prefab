@@ -302,7 +302,12 @@ MonoBehaviour:
   healthBarOffset: {x: 0, y: 1, z: 0}
   healthBarSortingLayer: Default
   healthBarSortingOrder: 50
+  rarity: 3
   speed: 1.25
+  waypoints: []
+  currentWaypointIndex: 0
+  waypointReachDistance: 0.15
+  usePath: 0
   damage: 12
   attackDistance: 3.8
   attackCooldown: 2.3

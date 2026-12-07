@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 695402a852b9fda43a14b56651c508a0, type: 3}
+  m_Name: StraightTile
+  m_EditorClassIdentifier: 
+  prefab: {fileID: 183974056754787426, guid: 0545e1daec4b3e54582147713e7f4859, type: 3}
+  tileType: 0
+  sizeInCells: {x: 3, y: 1}

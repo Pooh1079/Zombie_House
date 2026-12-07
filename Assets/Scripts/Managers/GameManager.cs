@@ -85,13 +85,11 @@ public class GameManager : MonoBehaviour
         if (aliveZombies > 0) aliveZombies--;
         killedZombies++;
 
-        // ✅ НОВОЕ: увеличиваем счётчик убийств В ЭТОЙ ВОЛНЕ
         if (WaveManager.Instance != null)
             WaveManager.Instance.killedThisWave++;
 
         Debug.Log($"GAME MANAGER: ZombieKilled | Killed = {killedZombies} | Alive = {aliveZombies}");
 
-        // ✅ НОВОЕ: проверка порога 70% для пропуска волны
         if (WaveManager.Instance != null)
             WaveManager.Instance.CheckSkipThreshold();
 
@@ -172,6 +170,13 @@ public class GameManager : MonoBehaviour
 
         if (GloryManager.Instance != null)
             GloryManager.Instance.AddXP(GloryManager.Instance.xpPerWin);
+
+        // ✅ НОВОЕ: повышаем уровень World (только если мы в режиме World)
+        if (WorldManager.Instance != null)
+        {
+            WorldManager.Instance.IncrementWorldLevel();
+            Debug.Log($"[WORLD] Уровень повышен до: {WorldManager.Instance.GetWorldLevel()}");
+        }
 
         Debug.Log("=================================");
         Debug.Log("ПОБЕДА!");

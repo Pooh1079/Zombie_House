@@ -19,31 +19,31 @@ EditorBuildSettings:
     guid: 5c662c799355b4d459bd83758f10ff68
   - enabled: 1
     path: Assets/Scenes/Battleground2.unity
-    guid: 1557488d02ef5f24cb78a3ea955bf298
+    guid: ccc4bc940d87b1246a96f2d7c2743e08
   - enabled: 1
     path: Assets/Scenes/Battleground3.unity
-    guid: f5c6fadab59a0104a995053af19bd5c4
+    guid: 69660689f35b8254c841b45486e41321
   - enabled: 1
     path: Assets/Scenes/Battleground4.unity
-    guid: 44b0cf77f4a707847a8704cfe8c8c638
+    guid: a158fcdd6800a034482d36ebdbfddd46
   - enabled: 1
     path: Assets/Scenes/Battleground5.unity
-    guid: ad1ab9d8c1bc67f4ab340bdb04c3d146
+    guid: 4611d2e387fc21541b25f2aee06ecad9
   - enabled: 1
     path: Assets/Scenes/Battleground6.unity
-    guid: 62ad23be6309e6442816927cd4a29a10
+    guid: 4295d9cfb23df9a4cafeb8e0e1dd7590
   - enabled: 1
     path: Assets/Scenes/Battleground7.unity
-    guid: 526bd3fc673c5f841980b067d35369c0
+    guid: a9a21228337988d4ba200f13acddb897
   - enabled: 1
     path: Assets/Scenes/Battleground8.unity
-    guid: 84d81debd7b28484392f9ea4b62a71a3
+    guid: 29cd48d7fe4179b459160241267e5a8c
   - enabled: 1
     path: Assets/Scenes/Battleground9.unity
-    guid: 25da7c16a6b355d478252faffeb71227
+    guid: 5b92d94ddd3fa2c4389b9b09f9eff099
   - enabled: 1
     path: Assets/Scenes/Battleground10.unity
-    guid: 627c1bab7e757944fa7e123fe6eaccfe
+    guid: e4ab90767bdd73b438c95bd3da3479dd
   - enabled: 1
     path: Assets/Scenes/PassScene.unity
     guid: 21005b5cb211a774a92fc7bf7a7febb6
@@ -62,6 +62,45 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Shop.unity
     guid: 09762561fee6b2244a7ac532b934ceb3
+  - enabled: 1
+    path: Assets/Scenes/World1.unity
+    guid: fcae48f61241ae24485ff6c3d6bdf30d
+  - enabled: 1
+    path: Assets/Scenes/World2.unity
+    guid: b29cbf04aae9ee3438b4fc6243db289e
+  - enabled: 1
+    path: Assets/Scenes/World3.unity
+    guid: 74c3a766829c74b42865d35f268a3b7c
+  - enabled: 1
+    path: Assets/Scenes/World4.unity
+    guid: 0118b09130e2daf408729b0bf6c8ec71
+  - enabled: 1
+    path: Assets/Scenes/World5.unity
+    guid: e41723788b73b894799f31fb8a2f3705
+  - enabled: 1
+    path: Assets/Scenes/World6.unity
+    guid: 758604057013e1b4a8b2dbedd8541641
+  - enabled: 1
+    path: Assets/Scenes/World7.unity
+    guid: 18ff324bee672b94f9e6937c9645db9f
+  - enabled: 1
+    path: Assets/Scenes/World8.unity
+    guid: 8df11373cd809b840b55c19dc7371e01
+  - enabled: 1
+    path: Assets/Scenes/World9.unity
+    guid: 7c86c4bd07f78024d94e6d82cabba1e9
+  - enabled: 1
+    path: Assets/Scenes/World10.unity
+    guid: 448e9fb1a51e1e048bf90c7f30d1cd47
+  - enabled: 1
+    path: Assets/Scenes/World11.unity
+    guid: 454622829cf81c44ba74e7284fac44f6
+  - enabled: 1
+    path: Assets/Scenes/World12.unity
+    guid: a15856325181f0e4fa4caf13e0cf6597
+  - enabled: 0
+    path: Assets/Scenes/Battleground0.unity
+    guid: 3ec1c79049dbd39448998cf320a7732d
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
   m_UseUCBPForAssetBundles: 0

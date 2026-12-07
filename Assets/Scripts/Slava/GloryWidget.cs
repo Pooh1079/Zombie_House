@@ -22,6 +22,7 @@ public class GloryWidget : MonoBehaviour
 
     private bool subscribed = false;
     private GloryManager _subscribedManager;
+    private int _lastKnownLevel = -1;
 
     private void Start()
     {
@@ -56,7 +57,6 @@ public class GloryWidget : MonoBehaviour
             openButton.onClick.AddListener(OpenLevels);
         }
 
-        // ⚠ ПРИНУДИТЕЛЬНАЯ НАСТРОЙКА ПОЛОСКИ
         if (progressFill != null)
         {
             progressFill.type = Image.Type.Filled;
@@ -65,16 +65,10 @@ public class GloryWidget : MonoBehaviour
             progressFill.color = fillColor;
             progressFill.raycastTarget = false;
 
-            // Проверка Source Image
             if (progressFill.sprite == null)
             {
-                Debug.LogWarning("[GLORY WIDGET] progressFill.sprite = NULL — назначаю белый квадрат.");
                 progressFill.sprite = CreateWhiteSprite();
             }
-        }
-        else
-        {
-            Debug.LogError("[GLORY WIDGET] progressFill = NULL!");
         }
 
         if (progressBackground != null)
@@ -86,18 +80,28 @@ public class GloryWidget : MonoBehaviour
             if (progressBackground.sprite == null)
             {
                 progressBackground.sprite = CreateWhiteSprite();
-                Debug.LogWarning("[GLORY WIDGET] progressBackground.sprite был NULL — назначен.");
             }
         }
 
         Refresh();
     }
 
+    private void Update()
+    {
+        // Принудительное обновление: если уровень изменился (например, через DEV),
+        // а OnGloryChanged не сработал — обновляем здесь.
+        if (GloryManager.Instance == null) return;
+
+        int currentLevel = GloryManager.Instance.GetLevel();
+        if (currentLevel != _lastKnownLevel)
+        {
+            _lastKnownLevel = currentLevel;
+            Refresh();
+        }
+    }
+
     private void OnDisable()
     {
-        // ❗ Не трогаем GloryManager.Instance в OnDisable —
-        // при выгрузке сцены он уже может быть уничтожен.
-        // Используем сохранённую ссылку _subscribedManager.
         if (subscribed && _subscribedManager != null)
         {
             _subscribedManager.OnGloryChanged -= Refresh;
@@ -115,6 +119,8 @@ public class GloryWidget : MonoBehaviour
         int needed = GloryManager.Instance.GetXPForNextLevel();
         int maxLevel = GloryManager.Instance.GetMaxLevel();
 
+        _lastKnownLevel = level;
+
         if (levelText != null) levelText.text = "Уровень: " + level;
         if (xpText != null) xpText.text = (level >= maxLevel) ? "MAX" : (xp + " / " + needed);
 
@@ -122,7 +128,6 @@ public class GloryWidget : MonoBehaviour
         {
             float progress = GloryManager.Instance.GetLevelProgress01();
             progressFill.fillAmount = progress;
-            Debug.Log($"[GLORY WIDGET] Refresh: {xp}/{needed} → fillAmount={progress}");
         }
     }
 

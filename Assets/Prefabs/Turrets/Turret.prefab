@@ -224,8 +224,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   turretData: {fileID: 11400000, guid: 5ad150398ad815744898835615ff49b7, type: 2}
   levels:
-  - damage: 6
-    range: 1.1
+  - damage: 7.5
+    range: 1.4
     fireRate: 1
     maxHP: 2
     stunDuration: 2
@@ -264,7 +264,7 @@ MonoBehaviour:
     hammerBaseSprite: {fileID: 0}
     hammerSprite: {fileID: 0}
     hammerScale: {x: 1, y: 1, z: 1}
-    shootSound: {fileID: 0}
+    shootSound: {fileID: 8300000, guid: 9f7d6803f8548b14eb20e6aff0012924, type: 3}
   - damage: 8
     range: 1.4
     fireRate: 1.2
@@ -305,9 +305,9 @@ MonoBehaviour:
     hammerBaseSprite: {fileID: 0}
     hammerSprite: {fileID: 0}
     hammerScale: {x: 1, y: 1, z: 1}
-    shootSound: {fileID: 0}
-  - damage: 7
-    range: 1.6
+    shootSound: {fileID: 8300000, guid: 9f7d6803f8548b14eb20e6aff0012924, type: 3}
+  - damage: 8
+    range: 1.8
     fireRate: 1.6
     maxHP: 3
     stunDuration: 2
@@ -346,9 +346,9 @@ MonoBehaviour:
     hammerBaseSprite: {fileID: 0}
     hammerSprite: {fileID: 0}
     hammerScale: {x: 1, y: 1, z: 1}
-    shootSound: {fileID: 0}
-  - damage: 6
-    range: 1.65
+    shootSound: {fileID: 8300000, guid: 9f7d6803f8548b14eb20e6aff0012924, type: 3}
+  - damage: 7
+    range: 1.9
     fireRate: 2.3
     maxHP: 4
     stunDuration: 2
@@ -387,7 +387,7 @@ MonoBehaviour:
     hammerBaseSprite: {fileID: 0}
     hammerSprite: {fileID: 0}
     hammerScale: {x: 1, y: 1, z: 1}
-    shootSound: {fileID: 0}
+    shootSound: {fileID: 8300000, guid: 9f7d6803f8548b14eb20e6aff0012924, type: 3}
   currentLevel: 0
   trackTarget: 1
   zombieLayer:

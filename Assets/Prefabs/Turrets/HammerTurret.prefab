@@ -122,8 +122,8 @@ MonoBehaviour:
   turretData: {fileID: 11400000, guid: 4e3f786de43f989498bda9c215dd5a12, type: 2}
   levels:
   - damage: 2.5
-    range: 1.3
-    fireRate: 1.3
+    range: 1.4
+    fireRate: 0.7
     maxHP: 4
     stunDuration: 5
     upgradePrice: 30
@@ -161,10 +161,10 @@ MonoBehaviour:
     hammerBaseSprite: {fileID: 6076296146661027096, guid: c8b426f8b05907044ac9d9cb01604fed, type: 3}
     hammerSprite: {fileID: -3348433138701358580, guid: d3db5f700ad12c140952bb42beb6cf31, type: 3}
     hammerScale: {x: 1, y: 1, z: 1}
-    shootSound: {fileID: 0}
+    shootSound: {fileID: 8300000, guid: 35e19753995761d47bc1e5f2c02373a6, type: 3}
   - damage: 3.5
-    range: 1.4
-    fireRate: 1.3
+    range: 1.5
+    fireRate: 0.8
     maxHP: 4
     stunDuration: 5
     upgradePrice: 35
@@ -202,10 +202,10 @@ MonoBehaviour:
     hammerBaseSprite: {fileID: 1595249325315925035, guid: 000e3ff69c63618438db357924aa07df, type: 3}
     hammerSprite: {fileID: -4409970022775469814, guid: 78c9a1d8e85b74047bd56bc1a6c97daa, type: 3}
     hammerScale: {x: 1, y: 1, z: 1}
-    shootSound: {fileID: 0}
+    shootSound: {fileID: 8300000, guid: 35e19753995761d47bc1e5f2c02373a6, type: 3}
   - damage: 4
     range: 1.5
-    fireRate: 1.4
+    fireRate: 0.9
     maxHP: 4
     stunDuration: 5
     upgradePrice: 50
@@ -243,10 +243,10 @@ MonoBehaviour:
     hammerBaseSprite: {fileID: -4528139815341997020, guid: 495c247d8f4a8d74ead2bf7990a1d9ee, type: 3}
     hammerSprite: {fileID: 2880384719871794468, guid: 260fb7a088c8cc64095c8249b203a7e7, type: 3}
     hammerScale: {x: 1, y: 1, z: 1}
-    shootSound: {fileID: 0}
+    shootSound: {fileID: 8300000, guid: 35e19753995761d47bc1e5f2c02373a6, type: 3}
   - damage: 5
     range: 1.6
-    fireRate: 1.45
+    fireRate: 1.1
     maxHP: 4
     stunDuration: 5
     upgradePrice: 60
@@ -284,13 +284,17 @@ MonoBehaviour:
     hammerBaseSprite: {fileID: 1917208510810705780, guid: 5ba2fc5701c413c4ca44c897210b73fa, type: 3}
     hammerSprite: {fileID: -5819352814164656937, guid: 09bc8c941555092499fb6f4b83fdf66c, type: 3}
     hammerScale: {x: 1, y: 1, z: 1}
-    shootSound: {fileID: 0}
+    shootSound: {fileID: 8300000, guid: 35e19753995761d47bc1e5f2c02373a6, type: 3}
   currentLevel: 0
   trackTarget: 1
   zombieLayer:
     serializedVersion: 2
     m_Bits: 64
   targetSearchInterval: 0.1
+  pathRangeBonus: 1
+  pathBonusRange: 1
+  maxRangeForBonus: 2.5
+  pathManager: {fileID: 0}
   turretVisual: {fileID: 3931696154190708016}
   visualAimOffset: {x: 0, y: 0, z: 0}
   baseVisual: {fileID: 3931696154190708016}
