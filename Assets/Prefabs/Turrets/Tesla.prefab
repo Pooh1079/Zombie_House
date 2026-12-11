@@ -150,7 +150,7 @@ MonoBehaviour:
     baseScale: {x: 1, y: 1, z: 1}
     bodySprite: {fileID: 0}
     bodyScale: {x: 1, y: 1, z: 1}
-    projectilePrefab: {fileID: 6791424520035384423, guid: c86d92bdea9f6b54689aa9c4650f94b0, type: 3}
+    projectilePrefab: {fileID: 6791424520035384423, guid: a5b088ddc762028438fdcc782591d288, type: 3}
     useProjectileArc: 0
     projectileArcHeight: 1.5
     splashEnabled: 0
@@ -191,7 +191,7 @@ MonoBehaviour:
     baseScale: {x: 1, y: 1, z: 1}
     bodySprite: {fileID: 0}
     bodyScale: {x: 1, y: 1, z: 1}
-    projectilePrefab: {fileID: 6791424520035384423, guid: c86d92bdea9f6b54689aa9c4650f94b0, type: 3}
+    projectilePrefab: {fileID: 6791424520035384423, guid: a5b088ddc762028438fdcc782591d288, type: 3}
     useProjectileArc: 0
     projectileArcHeight: 1.5
     splashEnabled: 0
@@ -232,7 +232,7 @@ MonoBehaviour:
     baseScale: {x: 1, y: 1, z: 1}
     bodySprite: {fileID: 0}
     bodyScale: {x: 1, y: 1, z: 1}
-    projectilePrefab: {fileID: 6791424520035384423, guid: c86d92bdea9f6b54689aa9c4650f94b0, type: 3}
+    projectilePrefab: {fileID: 6791424520035384423, guid: a5b088ddc762028438fdcc782591d288, type: 3}
     useProjectileArc: 0
     projectileArcHeight: 1.5
     splashEnabled: 1
@@ -265,6 +265,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   targetSearchInterval: 0.1
+  pathRangeBonus: 1
+  pathBonusRange: 1
+  maxRangeForBonus: 2.5
+  pathManager: {fileID: 0}
   turretVisual: {fileID: 0}
   visualAimOffset: {x: 0, y: 0, z: 0}
   baseVisual: {fileID: 0}

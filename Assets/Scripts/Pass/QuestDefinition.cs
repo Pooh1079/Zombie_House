@@ -2,18 +2,10 @@
 
 public enum QuestType
 {
-    KillZombies,
-    KillSpecificZombie,
-    KillBigZombies,
-    KillBossZombie,
-    KillArmoredZombie,
-    DealDamage,
-    SpendCoins,
-    OpenCommonCase,
-    OpenRareCase,
-    OpenEpicCase,
-    OpenLegendaryCase,
-    PassEndlessWaves
+    KillChristmasZombies,   // Убить новогодних зомби
+    PlayMinutes,            // Поиграть 5-45 минут
+    OpenChristmasCases,     // Открыть новогодние кейсы
+    PassChristmasLevels     // Пройти уровни в новогоднем режиме
 }
 
 [System.Serializable]
@@ -21,11 +13,7 @@ public class QuestDefinition
 {
     public QuestType type;
     public int targetAmount = 5;
-    [Range(0f, 100f)] public float spawnChance = 25f;
-    public int xpReward = 5;
-    public GameObject zombiePrefab;
-    public Sprite cardSprite;
-    public string customText;
+    public string customText; // Если нужно переопределить текст
 }
 
 [System.Serializable]
@@ -33,7 +21,6 @@ public class QuestData
 {
     public QuestDefinition definition;
     public int currentProgress = 0;
-    public GameObject manualZombiePrefab;
 
     public bool IsCompleted => definition != null && currentProgress >= definition.targetAmount;
 }

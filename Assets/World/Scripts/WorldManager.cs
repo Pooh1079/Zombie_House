@@ -37,6 +37,13 @@ public class WorldManager : MonoBehaviour
     public int hardUnlockLevel = 5;
     public int ultraHardUnlockLevel = 9;
 
+    [Header("Spawn Weights (None реже)")]
+    [Tooltip("Вес для обычных сцен (Easy/Medium/Hard/UltraHard)")]
+    public int normalWeight = 3;
+
+    [Tooltip("Вес для None сцен (реже = меньше значение)")]
+    public int noneWeight = 1;
+
     private const string WORLD_LEVEL_KEY = "WORLD_LEVEL";
 
     private void Awake()
@@ -101,7 +108,19 @@ public class WorldManager : MonoBehaviour
             return worldScenes[0];
         }
 
-        int pick = availableIndices[Random.Range(0, availableIndices.Count)];
+        // ✅ ВЗВЕШЕННЫЙ ВЫБОР (None реже)
+        List<int> weightedIndices = new List<int>();
+
+        foreach (int idx in availableIndices)
+        {
+            WorldDifficulty diff = GetSceneDifficulty(idx);
+            int weight = (diff == WorldDifficulty.None) ? noneWeight : normalWeight;
+
+            for (int w = 0; w < weight; w++)
+                weightedIndices.Add(idx);
+        }
+
+        int pick = weightedIndices[Random.Range(0, weightedIndices.Count)];
         return worldScenes[pick];
     }
 

@@ -5,18 +5,18 @@ public class PassManager : MonoBehaviour
     public static PassManager Instance;
 
     [Header("Settings")]
-    public int maxLevel = 25;
-    public int xpPerQuest = 5;
-
-    [Header("Rewards (25 уровней)")]
-    public PassLevelReward[] rewards = new PassLevelReward[25];
+    public int maxLevel = 30;
+    [Header("Rewards (30 уровней)")]
+    public PassLevelReward[] rewards = new PassLevelReward[30];
 
     private const string LEVEL_KEY = "PASS_LEVEL";
     private const string XP_KEY = "PASS_XP";
     private const string CLAIMED_KEY = "PASS_CLAIMED_";
+    private const string COOKIES_KEY = "PASS_COOKIES";
 
     private int currentLevel = 1;
     private int currentXP = 0;
+    private int cookies = 0;
 
     public System.Action OnPassChanged;
 
@@ -25,17 +25,58 @@ public class PassManager : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        EnsureRewardsArray();
         Load();
+    }
+
+    private void EnsureRewardsArray()
+    {
+        if (rewards == null || rewards.Length < maxLevel)
+        {
+            var old = rewards;
+            rewards = new PassLevelReward[maxLevel];
+            if (old != null)
+                for (int i = 0; i < Mathf.Min(old.Length, maxLevel); i++)
+                    rewards[i] = old[i];
+        }
+        for (int i = 0; i < rewards.Length; i++)
+            if (rewards[i] == null) rewards[i] = new PassLevelReward();
     }
 
     public int GetLevel() => currentLevel;
     public int GetCurrentXP() => currentXP;
     public int GetMaxLevel() => maxLevel;
+    public int GetCookies() => cookies;
+
+    public void AddCookies(int amount)
+    {
+        cookies += amount;
+        PlayerPrefs.SetInt(COOKIES_KEY, cookies);
+        PlayerPrefs.Save();
+        OnPassChanged?.Invoke();
+    }
+
+    public bool SpendCookies(int amount)
+    {
+        if (cookies >= amount)
+        {
+            cookies -= amount;
+            PlayerPrefs.SetInt(COOKIES_KEY, cookies);
+            PlayerPrefs.Save();
+            OnPassChanged?.Invoke();
+            return true;
+        }
+        return false;
+    }
 
     public int GetXPForNextLevel()
     {
         if (currentLevel >= maxLevel) return 0;
-        return xpPerQuest;
+
+        // Логика твоего баланса XP
+        if (currentLevel < 5) return 5;
+        if (currentLevel < 15) return 10;
+        return 20;
     }
 
     public float GetLevelProgress01()
@@ -51,9 +92,14 @@ public class PassManager : MonoBehaviour
 
         currentXP += amount;
 
-        while (currentLevel < maxLevel && currentXP >= GetXPForNextLevel())
+        int safety = 200;
+        while (currentLevel < maxLevel && safety > 0)
         {
-            currentXP -= GetXPForNextLevel();
+            safety--;
+            int needed = GetXPForNextLevel();
+            if (needed <= 0) break;
+            if (currentXP < needed) break;
+            currentXP -= needed;
             currentLevel++;
         }
 
@@ -65,6 +111,7 @@ public class PassManager : MonoBehaviour
 
     public PassLevelReward GetRewardForLevel(int level)
     {
+        EnsureRewardsArray();
         int index = level - 1;
         if (index < 0 || index >= rewards.Length) return null;
         return rewards[index];
@@ -110,6 +157,9 @@ public class PassManager : MonoBehaviour
                 if (reward.caseData != null && StorageManager.Instance != null)
                     StorageManager.Instance.AddCase(reward.caseData, reward.caseAmount);
                 break;
+            case RewardType.FreeLegendary:
+                // Если нужно что-то особенное
+                break;
         }
     }
 
@@ -117,6 +167,7 @@ public class PassManager : MonoBehaviour
     {
         PlayerPrefs.SetInt(LEVEL_KEY, currentLevel);
         PlayerPrefs.SetInt(XP_KEY, currentXP);
+        PlayerPrefs.SetInt(COOKIES_KEY, cookies);
         PlayerPrefs.Save();
     }
 
@@ -124,5 +175,8 @@ public class PassManager : MonoBehaviour
     {
         currentLevel = PlayerPrefs.GetInt(LEVEL_KEY, 1);
         currentXP = PlayerPrefs.GetInt(XP_KEY, 0);
+        cookies = PlayerPrefs.GetInt(COOKIES_KEY, 0);
+        currentLevel = Mathf.Clamp(currentLevel, 1, maxLevel);
+        if (currentXP < 0) currentXP = 0;
     }
 }

@@ -460,9 +460,19 @@ MonoBehaviour:
   healthBarOffset: {x: 0, y: 1, z: 0}
   healthBarSortingLayer: Default
   healthBarSortingOrder: 50
+  rarity: 0
   speed: 3
+  waypoints: []
+  currentWaypointIndex: 0
+  waypointReachDistance: 0.3
+  usePath: 0
+  pathAttackBonus: 1
+  pathAttackBonusRange: 5
+  closeRangeBonus: 1
+  closeRangeThreshold: 0.5
+  closeRangeBonusValue: 3
   damage: 1
-  attackDistance: 2.5
+  attackDistance: 2.7
   attackCooldown: 0.5
   leftArm: {fileID: 6220073225524079214}
   rightArm: {fileID: 1954615361713209393}
@@ -475,12 +485,6 @@ MonoBehaviour:
   hitSpeed: 600
   attackWallsFirst: 1
   targetSearchInterval: 0.25
-  obstacleMask:
-    serializedVersion: 2
-    m_Bits: 512
-  checkDistance: 0.8
-  checkRadius: 0.25
-  avoidDuration: 0.5
 --- !u!114 &5046651498100666811
 MonoBehaviour:
   m_ObjectHideFlags: 0

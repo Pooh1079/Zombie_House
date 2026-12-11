@@ -333,14 +333,8 @@ MonoBehaviour:
   - definition:
       type: 0
       targetAmount: 5
-      spawnChance: 25
-      xpReward: 5
-      zombiePrefab: {fileID: 0}
-      cardSprite: {fileID: 0}
       customText: 
     currentProgress: 0
-    manualZombiePrefab: {fileID: 0}
-  manualZombiePrefabs: []
 --- !u!4 &161368326
 Transform:
   m_ObjectHideFlags: 0
@@ -925,6 +919,81 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de01ceebb6a226048b83feb56932a3b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &394114103
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 394114104}
+  - component: {fileID: 394114106}
+  - component: {fileID: 394114105}
+  m_Layer: 5
+  m_Name: Image
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &394114104
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394114103}
+  m_LocalRotation: {x: -0, y: -0, z: -0.9997305, w: -0.023216188}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1818595484}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -36182.66}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 331, y: 13.5491}
+  m_SizeDelta: {x: 135.4821, y: 138.4024}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &394114105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394114103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 7675826601332790545, guid: cdb28a0d97232c042b623839b0664681, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &394114106
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 394114103}
+  m_CullTransparentMesh: 1
 --- !u!1 &449383615
 GameObject:
   m_ObjectHideFlags: 0
@@ -1581,7 +1650,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxLevel: 25
-  xpPerQuest: 5
   rewards:
   - type: 3
     coinsAmount: 50
@@ -2212,7 +2280,7 @@ MonoBehaviour:
   - type: 1
     coinsAmount: 125
     turret: {fileID: 0}
-    caseData: {fileID: 0}
+    caseData: {fileID: 11400000, guid: cfd18b2eae272094fa78de62dba48d11, type: 2}
     caseAmount: 0
     unlockFreeLegendary: 0
   - type: 3
@@ -2270,61 +2338,61 @@ MonoBehaviour:
     caseAmount: 0
     unlockFreeLegendary: 0
   - type: 1
-    coinsAmount: 350
+    coinsAmount: 550
     turret: {fileID: 0}
     caseData: {fileID: 0}
     caseAmount: 0
     unlockFreeLegendary: 0
-  - type: 1
+  - type: 3
     coinsAmount: 350
+    turret: {fileID: 0}
+    caseData: {fileID: 11400000, guid: cfd18b2eae272094fa78de62dba48d11, type: 2}
+    caseAmount: 7
+    unlockFreeLegendary: 0
+  - type: 1
+    coinsAmount: 666
     turret: {fileID: 0}
     caseData: {fileID: 0}
     caseAmount: 0
     unlockFreeLegendary: 0
-  - type: 1
+  - type: 3
     coinsAmount: 350
     turret: {fileID: 0}
+    caseData: {fileID: 11400000, guid: b39b3cceb0a190e47856840b49a47ab8, type: 2}
+    caseAmount: 10
+    unlockFreeLegendary: 0
+  - type: 2
+    coinsAmount: 350
+    turret: {fileID: 11400000, guid: 2dc402315431eba44bea9d5b6c242c43, type: 2}
     caseData: {fileID: 0}
     caseAmount: 0
     unlockFreeLegendary: 0
   - type: 1
-    coinsAmount: 350
+    coinsAmount: 1000
     turret: {fileID: 0}
     caseData: {fileID: 0}
     caseAmount: 0
     unlockFreeLegendary: 0
-  - type: 1
+  - type: 3
     coinsAmount: 350
+    turret: {fileID: 0}
+    caseData: {fileID: 11400000, guid: 92470b71c6e8c1942afb418e8b3221fe, type: 2}
+    caseAmount: 7
+    unlockFreeLegendary: 0
+  - type: 1
+    coinsAmount: 1000
     turret: {fileID: 0}
     caseData: {fileID: 0}
     caseAmount: 0
     unlockFreeLegendary: 0
-  - type: 1
+  - type: 3
     coinsAmount: 350
     turret: {fileID: 0}
-    caseData: {fileID: 0}
-    caseAmount: 0
+    caseData: {fileID: 11400000, guid: cfd18b2eae272094fa78de62dba48d11, type: 2}
+    caseAmount: 5
     unlockFreeLegendary: 0
   - type: 1
-    coinsAmount: 350
-    turret: {fileID: 0}
-    caseData: {fileID: 0}
-    caseAmount: 0
-    unlockFreeLegendary: 0
-  - type: 1
-    coinsAmount: 350
-    turret: {fileID: 0}
-    caseData: {fileID: 0}
-    caseAmount: 0
-    unlockFreeLegendary: 0
-  - type: 1
-    coinsAmount: 350
-    turret: {fileID: 0}
-    caseData: {fileID: 0}
-    caseAmount: 0
-    unlockFreeLegendary: 0
-  - type: 1
-    coinsAmount: 350
+    coinsAmount: 1750
     turret: {fileID: 0}
     caseData: {fileID: 0}
     caseAmount: 0
@@ -3396,6 +3464,8 @@ MonoBehaviour:
   mediumUnlockLevel: 3
   hardUnlockLevel: 5
   ultraHardUnlockLevel: 13
+  normalWeight: 3
+  noneWeight: 1
 --- !u!4 &828801167
 Transform:
   m_ObjectHideFlags: 0
@@ -4072,8 +4142,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ce85f1aced43d741a77c927a8601b22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fadeOutDuration: 1.5
-  fadeInDuration: 1.5
+  fadeOutDuration: 5
+  fadeInDuration: 1
   fadeColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!4 &1394763611
 Transform:
@@ -4796,8 +4866,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: New Text
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9042333a548b6ba479a45621b7f523bd, type: 2}
-  m_sharedMaterial: {fileID: -826158969251617205, guid: 9042333a548b6ba479a45621b7f523bd, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4884,12 +4954,13 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 394114104}
   m_Father: {fileID: 214055160}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -580, y: -109}
+  m_AnchoredPosition: {x: -793, y: -109}
   m_SizeDelta: {x: 547.3252, y: 105.65399}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1870053480
@@ -5246,7 +5317,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2899c46c124b8324f83525452e469591, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  startingCoins: 1000
+  startingCoins: 100
 --- !u!4 &1973632811
 Transform:
   m_ObjectHideFlags: 0

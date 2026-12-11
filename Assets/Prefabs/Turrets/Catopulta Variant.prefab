@@ -157,13 +157,25 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4434270441842510580, guid: 05274899159ab004db321eee7b7fd42e, type: 3}
+      propertyPath: levels.Array.data[0].projectilePrefab
+      value: 
+      objectReference: {fileID: 6791424520035384423, guid: bd6629f13e2d7824a83de06dd19a050c, type: 3}
+    - target: {fileID: 4434270441842510580, guid: 05274899159ab004db321eee7b7fd42e, type: 3}
       propertyPath: levels.Array.data[0].useProjectileArc
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4434270441842510580, guid: 05274899159ab004db321eee7b7fd42e, type: 3}
+      propertyPath: levels.Array.data[1].projectilePrefab
+      value: 
+      objectReference: {fileID: 6791424520035384423, guid: bd6629f13e2d7824a83de06dd19a050c, type: 3}
+    - target: {fileID: 4434270441842510580, guid: 05274899159ab004db321eee7b7fd42e, type: 3}
       propertyPath: levels.Array.data[1].useProjectileArc
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4434270441842510580, guid: 05274899159ab004db321eee7b7fd42e, type: 3}
+      propertyPath: levels.Array.data[2].projectilePrefab
+      value: 
+      objectReference: {fileID: 6791424520035384423, guid: bd6629f13e2d7824a83de06dd19a050c, type: 3}
     - target: {fileID: 4434270441842510580, guid: 05274899159ab004db321eee7b7fd42e, type: 3}
       propertyPath: levels.Array.data[2].useProjectileArc
       value: 1

@@ -657,7 +657,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d53df8865f81edc4e96d893917218ba3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  money: 150
+  money: 180
   moneyText: {fileID: 771787107}
   moneyPopupPrefab: {fileID: 1612053939239034632, guid: c981aeb597fc8e34c9144aae18f3552a, type: 3}
   popupPoint: {fileID: 699388071}
@@ -3165,8 +3165,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spawnPoint: {fileID: 1592253795}
   startWave: 1
-  spawnDifficulty: 0
-  baseCount: 3
+  spawnDifficulty: 1
+  baseCount: 2
   spawnDelay: 0.5
   groupDelayMin: 3
   groupDelayMax: 5
@@ -3243,7 +3243,7 @@ Transform:
   m_GameObject: {fileID: 752282846}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.41, y: -3.59, z: 0}
+  m_LocalPosition: {x: 12.73, y: 7.45, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6122,11 +6122,10 @@ MonoBehaviour:
   spawnerTransform: {fileID: 752282850}
   houseTransform: {fileID: 1887456798}
   pathDifficulty: 3
-  minSegmentLength: 2
-  maxSegmentLength: 5
   houseSafeRadius: 1
   houseOffset: 2
-  pickNearestSide: 1
+  allowLeft: 1
+  allowRight: 1
   skipThreshold: 0.7
   skipPanel: {fileID: 0}
   skipYesButton: {fileID: 0}

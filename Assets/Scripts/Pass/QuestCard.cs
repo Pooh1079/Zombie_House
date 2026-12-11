@@ -23,13 +23,10 @@ public class QuestCard : MonoBehaviour
         if (quest == null || quest.definition == null) return;
         QuestDefinition def = quest.definition;
 
-        if (cardBackground != null && def.cardSprite != null)
-            cardBackground.sprite = def.cardSprite;
-
         if (questText != null)
             questText.text = !string.IsNullOrEmpty(def.customText)
                 ? def.customText
-                : GetDefaultText(def, quest);
+                : GetDefaultText(def);
 
         if (progressText != null)
             progressText.text = $"{quest.currentProgress}/{def.targetAmount}";
@@ -42,28 +39,14 @@ public class QuestCard : MonoBehaviour
         }
     }
 
-    private string GetDefaultText(QuestDefinition def, QuestData quest)
+    private string GetDefaultText(QuestDefinition def)
     {
         switch (def.type)
         {
-            case QuestType.KillZombies: return $"Убить {def.targetAmount} зомби";
-            case QuestType.KillSpecificZombie:
-                {
-                    GameObject target = quest.manualZombiePrefab != null
-                        ? quest.manualZombiePrefab : def.zombiePrefab;
-                    string name = target != null ? target.name.Replace("(Clone)", "").Trim() : "особого";
-                    return $"Убить {def.targetAmount} × {name}";
-                }
-            case QuestType.KillBigZombies: return $"Убить {def.targetAmount} больших";
-            case QuestType.KillBossZombie: return $"Убить босса ({def.targetAmount})";
-            case QuestType.KillArmoredZombie: return $"Убить {def.targetAmount} в броне";
-            case QuestType.DealDamage: return $"Нанести {def.targetAmount} урона";
-            case QuestType.SpendCoins: return $"Потратить {def.targetAmount} монет";
-            case QuestType.OpenCommonCase: return $"Открыть {def.targetAmount} Common";
-            case QuestType.OpenRareCase: return $"Открыть {def.targetAmount} Rare";
-            case QuestType.OpenEpicCase: return $"Открыть {def.targetAmount} Epic";
-            case QuestType.OpenLegendaryCase: return $"Открыть {def.targetAmount} Legendary";
-            case QuestType.PassEndlessWaves: return $"Пройти {def.targetAmount} волн";
+            case QuestType.KillChristmasZombies: return $"Убить {def.targetAmount} новогодних зомби";
+            case QuestType.PlayMinutes: return $"Поиграть {def.targetAmount} минут";
+            case QuestType.OpenChristmasCases: return $"Открыть {def.targetAmount} новогодних кейсов";
+            case QuestType.PassChristmasLevels: return $"Пройти {def.targetAmount} уровней в новогоднем режиме";
             default: return "Квест";
         }
     }
@@ -72,18 +55,10 @@ public class QuestCard : MonoBehaviour
     {
         switch (def.type)
         {
-            case QuestType.KillZombies:
-            case QuestType.KillBigZombies:
-            case QuestType.KillArmoredZombie:
-            case QuestType.KillSpecificZombie: return iconKillZombie;
-            case QuestType.KillBossZombie: return iconKillBoss;
-            case QuestType.DealDamage: return iconDamage;
-            case QuestType.SpendCoins: return iconCoins;
-            case QuestType.OpenCommonCase:
-            case QuestType.OpenRareCase:
-            case QuestType.OpenEpicCase:
-            case QuestType.OpenLegendaryCase: return iconCase;
-            case QuestType.PassEndlessWaves: return iconWaves;
+            case QuestType.KillChristmasZombies: return iconKillZombie;
+            case QuestType.PlayMinutes: return iconDamage;
+            case QuestType.OpenChristmasCases: return iconCase;
+            case QuestType.PassChristmasLevels: return iconWaves;
             default: return null;
         }
     }

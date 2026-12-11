@@ -28,6 +28,6 @@ MonoBehaviour:
     chance: 35
   - turret: {fileID: 11400000, guid: a61b481e43be1da44878bf8812d35bb1, type: 2}
     chance: 20
-  - turret: {fileID: 11400000, guid: a61b481e43be1da44878bf8812d35bb1, type: 2}
-    chance: 0.5
+  - turret: {fileID: 11400000, guid: 3fc0b6a85d8872c44a7f334f9e2679c8, type: 2}
+    chance: 35
   noneChance: 10

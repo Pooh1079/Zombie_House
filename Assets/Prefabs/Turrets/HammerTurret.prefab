@@ -127,7 +127,7 @@ MonoBehaviour:
     maxHP: 4
     stunDuration: 5
     upgradePrice: 30
-    sellPrice: 5
+    sellPrice: 15
     sprite: {fileID: 6076296146661027096, guid: c8b426f8b05907044ac9d9cb01604fed, type: 3}
     scale: {x: 0.8, y: 0.8, z: 0.8}
     useSeparateVisual: 0
@@ -168,7 +168,7 @@ MonoBehaviour:
     maxHP: 4
     stunDuration: 5
     upgradePrice: 35
-    sellPrice: 10
+    sellPrice: 20
     sprite: {fileID: 1595249325315925035, guid: 000e3ff69c63618438db357924aa07df, type: 3}
     scale: {x: 0.8, y: 0.8, z: 0.8}
     useSeparateVisual: 0
@@ -250,7 +250,7 @@ MonoBehaviour:
     maxHP: 4
     stunDuration: 5
     upgradePrice: 60
-    sellPrice: 5
+    sellPrice: 25
     sprite: {fileID: 1917208510810705780, guid: 5ba2fc5701c413c4ca44c897210b73fa, type: 3}
     scale: {x: 0.8, y: 0.8, z: 0.8}
     useSeparateVisual: 0

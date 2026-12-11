@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   prefab: {fileID: 183974056754787426, guid: 0545e1daec4b3e54582147713e7f4859, type: 3}
   tileType: 0
-  sizeInCells: {x: 3, y: 1}
+  sizeInCells: {x: 1, y: 1}

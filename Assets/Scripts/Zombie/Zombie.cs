@@ -38,13 +38,8 @@ public class Zombie : MonoBehaviour
     [Header("Path (опционально)")]
     public List<Vector3> waypoints = new List<Vector3>();
     public int currentWaypointIndex = 0;
-    public float waypointReachDistance = 0.3f;
+    public float waypointReachDistance = 0.5f;
     public bool usePath = false;
-
-    [Header("Path Bonus")]
-    [Tooltip("Если зомби на дорожке — +1.5 к attackDistance")]
-    public bool pathAttackBonus = true;
-    public float pathAttackBonusRange = 1.5f;
 
     [Header("Attack")]
     public float damage = 5f;
@@ -79,8 +74,6 @@ public class Zombie : MonoBehaviour
     private float cooldown = 0f;
     private float targetSearchTimer = 0f;
 
-    private float currentAttackDistance;
-
     private void Start()
     {
         currentHealth = maxHealth;
@@ -107,11 +100,6 @@ public class Zombie : MonoBehaviour
     {
         if (dead) return;
 
-        // Эффективная дистанция атаки
-        currentAttackDistance = attackDistance;
-        if (pathAttackBonus && usePath)
-            currentAttackDistance = attackDistance + pathAttackBonusRange;
-
         targetSearchTimer += Time.deltaTime;
 
         if (targetSearchTimer >= targetSearchInterval)
@@ -120,30 +108,33 @@ public class Zombie : MonoBehaviour
             FindWall();
         }
 
-        if (attackWallsFirst && currentWall != null && !currentWall.IsDestroyed)
-        {
-            UpdateWallTarget();
-            return;
-        }
-
-        // БЬЁТ ДОМ, ЕСЛИ ДОШЁЛ
-        if (house != null)
-        {
-            float distToHouse = Vector2.Distance(transform.position, house.transform.position);
-            if (distToHouse <= currentAttackDistance)
-            {
-                usePath = false;
-                AttackHouse();
-                return;
-            }
-        }
-
-        // ДОРОЖКА
+        // =========================================================
+        // 1) ПРИОРИТЕТ: ДОРОЖКА
+        // Пока есть непройденные waypoints — идём по ним,
+        // стены и дом игнорируются (кроме стен, которые прямо на пути).
+        // =========================================================
         if (usePath && waypoints != null && currentWaypointIndex < waypoints.Count)
         {
             Vector3 target = waypoints[currentWaypointIndex];
-            float dist = Vector2.Distance(transform.position, target);
 
+            // Стена, которая реально блокирует путь к следующему waypoint
+            DefenseWall blockingWall = FindBlockingWall(target);
+            if (blockingWall != null)
+            {
+                float wallDist = Vector2.Distance(transform.position, blockingWall.transform.position);
+                if (wallDist > attackDistance)
+                {
+                    MoveTo(blockingWall.transform.position);
+                }
+                else
+                {
+                    currentWall = blockingWall;
+                    AttackWall();
+                }
+                return;
+            }
+
+            float dist = Vector2.Distance(transform.position, target);
             if (dist <= waypointReachDistance)
             {
                 currentWaypointIndex++;
@@ -159,16 +150,63 @@ public class Zombie : MonoBehaviour
             return;
         }
 
+        // =========================================================
+        // 2) ДОРОЖКА ЗАКОНЧИЛАСЬ — дальше стены и дом
+        // =========================================================
+        if (attackWallsFirst && currentWall != null && !currentWall.IsDestroyed)
+        {
+            UpdateWallTarget();
+            return;
+        }
+
         if (house == null) return;
 
         currentWall = null;
 
         float distance = Vector2.Distance(transform.position, house.transform.position);
-
-        if (distance > currentAttackDistance)
+        if (distance > attackDistance)
             MoveTo(house.transform.position);
         else
             AttackHouse();
+    }
+
+    // =========================================================
+    // Стена, которая реально стоит на отрезке [зомби -> target]
+    // =========================================================
+    private DefenseWall FindBlockingWall(Vector3 target)
+    {
+        DefenseWall[] walls = FindObjectsOfType<DefenseWall>();
+        if (walls == null || walls.Length == 0) return null;
+
+        Vector2 a = transform.position;
+        Vector2 b = target;
+
+        DefenseWall best = null;
+        float bestDist = float.MaxValue;
+
+        foreach (var wall in walls)
+        {
+            if (wall == null || wall.IsDestroyed) continue;
+
+            Vector2 p = wall.transform.position;
+            Vector2 ab = b - a;
+            float lenSq = ab.sqrMagnitude;
+            if (lenSq < 0.0001f) continue;
+
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq);
+            // Если стена в самом начале пути (t<0.05) — это не блок, а сосед
+            if (t < 0.05f || t > 0.95f) continue;
+
+            Vector2 closest = a + t * ab;
+            float distToLine = Vector2.Distance(p, closest);
+
+            if (distToLine <= 0.8f && distToLine < bestDist)
+            {
+                bestDist = distToLine;
+                best = wall;
+            }
+        }
+        return best;
     }
 
     private void LateUpdate()
@@ -275,7 +313,7 @@ public class Zombie : MonoBehaviour
             return;
         }
         float distance = Vector2.Distance(transform.position, currentWall.transform.position);
-        if (distance > currentAttackDistance) MoveTo(currentWall.transform.position);
+        if (distance > attackDistance) MoveTo(currentWall.transform.position);
         else AttackWall();
     }
 
@@ -400,17 +438,17 @@ public class Zombie : MonoBehaviour
         if (col != null) col.enabled = false;
         enabled = false;
 
+        // ✅ НОВАЯ СИСТЕМА КВЕСТОВ (НОВОГОДНЯЯ)
         if (QuestManager.Instance != null)
         {
-            QuestManager.Instance.AddProgress(QuestType.KillZombies, 1, gameObject);
-            QuestManager.Instance.AddProgress(QuestType.KillSpecificZombie, 1, gameObject);
-            if (gameObject.name.Contains("Boss") || gameObject.name.Contains("boss"))
-                QuestManager.Instance.AddProgress(QuestType.KillBossZombie, 1, gameObject);
-            if (gameObject.name.Contains("Big") || gameObject.name.Contains("big"))
-                QuestManager.Instance.AddProgress(QuestType.KillBigZombies, 1, gameObject);
-            if (gameObject.name.Contains("Armor") || gameObject.name.Contains("armor") ||
-                gameObject.name.Contains("Armored") || gameObject.name.Contains("armored"))
-                QuestManager.Instance.AddProgress(QuestType.KillArmoredZombie, 1, gameObject);
+            bool isChristmasZombie = gameObject.name.Contains("Christmas") ||
+                                     gameObject.name.Contains("NewYear") ||
+                                     gameObject.name.Contains("Новогодний");
+
+            if (isChristmasZombie)
+            {
+                QuestManager.Instance.AddProgress(QuestType.KillChristmasZombies, 1);
+            }
         }
 
         if (GameManager.Instance != null) GameManager.Instance.ZombieKilled();

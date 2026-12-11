@@ -19,11 +19,9 @@ MonoBehaviour:
   - turret: {fileID: 11400000, guid: 784f65fd22bf1f2458c65200fe400031, type: 2}
     chance: 55
   - turret: {fileID: 11400000, guid: 4e3f786de43f989498bda9c215dd5a12, type: 2}
-    chance: 35
-  - turret: {fileID: 11400000, guid: e9786ad35881cf149be4741602c5f52a, type: 2}
-    chance: 9
-  - turret: {fileID: 11400000, guid: 2dc402315431eba44bea9d5b6c242c43, type: 2}
-    chance: 1
+    chance: 15
+  - turret: {fileID: 11400000, guid: 3fc0b6a85d8872c44a7f334f9e2679c8, type: 2}
+    chance: 10
   - turret: {fileID: 11400000, guid: 5ad150398ad815744898835615ff49b7, type: 2}
     chance: 35
   - turret: {fileID: 11400000, guid: a61b481e43be1da44878bf8812d35bb1, type: 2}

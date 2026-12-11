@@ -278,8 +278,13 @@ MonoBehaviour:
   currentWaypointIndex: 0
   waypointReachDistance: 0.15
   usePath: 0
+  pathAttackBonus: 1
+  pathAttackBonusRange: 1.5
+  closeRangeBonus: 1
+  closeRangeThreshold: 0.5
+  closeRangeBonusValue: 3
   damage: 2
-  attackDistance: 2.5
+  attackDistance: 3
   attackCooldown: 1
   leftArm: {fileID: 9192703753633957736}
   rightArm: {fileID: 2303151754554546547}

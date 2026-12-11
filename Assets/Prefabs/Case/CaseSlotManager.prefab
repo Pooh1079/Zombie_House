@@ -51,7 +51,7 @@ MonoBehaviour:
   commonButtonPrefab: {fileID: 1736942734394526358, guid: 60539eaa45cf0d944b8ce22a0a921d1c, type: 3}
   rareButtonPrefab: {fileID: 991901928841734468, guid: e365220276bf4a14a9d5c7fc81b2924c, type: 3}
   epicButtonPrefab: {fileID: 5543702979020279363, guid: 4f36e374936df50419c1ab4bcc893535, type: 3}
-  legendaryButtonPrefab: {fileID: 0}
+  legendaryButtonPrefab: {fileID: 5543702979020279363, guid: a3482105c3e8997428960a390af11513, type: 3}
   commonChance: 50
   rareChance: 30
   epicChance: 19

@@ -72,9 +72,7 @@ public class GameManager : MonoBehaviour
     public void ZombieSpawned()
     {
         if (gameFinished) return;
-
         aliveZombies++;
-
         Debug.Log($"GAME MANAGER: ZombieSpawned | Alive = {aliveZombies}");
     }
 
@@ -109,9 +107,7 @@ public class GameManager : MonoBehaviour
         if (gameFinished) return;
 
         spawningFinished = true;
-
         Debug.Log("GAME MANAGER: spawningFinished = TRUE");
-
         CheckWaveOrGameFinished();
     }
 
@@ -153,10 +149,8 @@ public class GameManager : MonoBehaviour
     public void WinGame()
     {
         if (gameFinished) return;
-
         gameFinished = true;
         gameEnded = true;
-
         Time.timeScale = 0f;
 
         GiveVictoryReward();
@@ -171,12 +165,8 @@ public class GameManager : MonoBehaviour
         if (GloryManager.Instance != null)
             GloryManager.Instance.AddXP(GloryManager.Instance.xpPerWin);
 
-        // ✅ НОВОЕ: повышаем уровень World (только если мы в режиме World)
         if (WorldManager.Instance != null)
-        {
             WorldManager.Instance.IncrementWorldLevel();
-            Debug.Log($"[WORLD] Уровень повышен до: {WorldManager.Instance.GetWorldLevel()}");
-        }
 
         Debug.Log("=================================");
         Debug.Log("ПОБЕДА!");
@@ -186,13 +176,10 @@ public class GameManager : MonoBehaviour
     private void GiveVictoryReward()
     {
         int reward = Mathf.Max(0, rewardCoins);
-
         if (CoinManager.Instance != null)
         {
             CoinManager.Instance.AddCoins(reward);
-            Debug.Log($"GAME MANAGER: +{reward} монет.");
         }
-
         UpdateRewardText();
     }
 
@@ -215,9 +202,7 @@ public class GameManager : MonoBehaviour
         int level = StoryProgressManager.Instance.GetCurrentLevel();
         bool completed = StoryProgressManager.Instance.IsStoryCompleted();
 
-        storyLevelText.text = completed
-            ? "История пройдена"
-            : "Уровень: " + level + "/10";
+        storyLevelText.text = completed ? "История пройдена" : "Уровень: " + level + "/10";
     }
 
     // =========================================================
@@ -226,10 +211,8 @@ public class GameManager : MonoBehaviour
     public void LoseGame()
     {
         if (gameFinished) return;
-
         gameFinished = true;
         gameEnded = true;
-
         Time.timeScale = 0f;
 
         if (buildButton != null) buildButton.SetActive(false);
@@ -249,14 +232,10 @@ public class GameManager : MonoBehaviour
     {
         gameEnded = false;
         Time.timeScale = 1f;
-
         int nextLevel = 1;
-
         if (StoryProgressManager.Instance != null)
             nextLevel = StoryProgressManager.Instance.GetCurrentLevel();
-
         nextLevel = Mathf.Clamp(nextLevel, 1, 10);
-
         SceneManager.LoadScene("Battleground" + nextLevel);
     }
 
@@ -264,7 +243,6 @@ public class GameManager : MonoBehaviour
     {
         gameEnded = false;
         Time.timeScale = 1f;
-
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
@@ -272,7 +250,6 @@ public class GameManager : MonoBehaviour
     {
         gameEnded = false;
         Time.timeScale = 1f;
-
         SceneManager.LoadScene("MainMenu");
     }
 }

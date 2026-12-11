@@ -11,6 +11,9 @@ public class PassLevelCircle : MonoBehaviour
     public TextMeshProUGUI rewardText;
     public Button button;
 
+    [Header("Спрайт по умолчанию")]
+    public Sprite defaultSprite;
+
     [Header("Цвета")]
     public Color lockedColor = new Color(0.25f, 0.25f, 0.25f, 1f);
     public Color availableColor = new Color(0.2f, 0.8f, 0.2f, 1f);
@@ -40,6 +43,7 @@ public class PassLevelCircle : MonoBehaviour
 
         if (circleImage != null)
         {
+            if (defaultSprite != null) circleImage.sprite = defaultSprite;
             if (claimed) circleImage.color = claimedColor;
             else if (canClaim) circleImage.color = availableColor;
             else if (reached) circleImage.color = reachedColor;

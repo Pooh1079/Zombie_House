@@ -3165,8 +3165,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spawnPoint: {fileID: 1592253795}
   startWave: 1
-  spawnDifficulty: 1
-  baseCount: 2
+  spawnDifficulty: 2
+  baseCount: 3
   spawnDelay: 0.5
   groupDelayMin: 3
   groupDelayMax: 5
@@ -3243,7 +3243,7 @@ Transform:
   m_GameObject: {fileID: 752282846}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.41, y: -3.59, z: 0}
+  m_LocalPosition: {x: 6.57, y: -6.73, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6121,12 +6121,12 @@ MonoBehaviour:
   turnTile: {fileID: 11400000, guid: 53bdee720f47f97469357da83378f709, type: 2}
   spawnerTransform: {fileID: 752282850}
   houseTransform: {fileID: 1887456798}
-  pathDifficulty: 3
-  minSegmentLength: 2
-  maxSegmentLength: 5
+  pathDifficulty: 1
   houseSafeRadius: 1
   houseOffset: 2
-  pickNearestSide: 1
+  allowLeft: 1
+  allowRight: 1
+  tileVisualScale: 0.8
   skipThreshold: 0.7
   skipPanel: {fileID: 0}
   skipYesButton: {fileID: 0}
